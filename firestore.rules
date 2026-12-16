@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users & Vendors: strictly private to the account owner
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.role in ['farmer', 'vendor'];
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // Machinery Listings: public read, write restricted to owning vendor
+    match /machines/{machineId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.vendorId == request.auth.uid;
+      allow update, delete: if request.auth != null
+                            && resource.data.vendorId == request.auth.uid;
+    }
+
+    // Bookings: visible only to the booking farmer and the machine vendor
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null && (
+        resource.data.farmerId == request.auth.uid ||
+        resource.data.vendorId == request.auth.uid
+      );
+      allow create: if request.auth != null
+                    && request.resource.data.farmerId == request.auth.uid;
+      allow update: if request.auth != null && (
+        resource.data.farmerId == request.auth.uid ||
+        resource.data.vendorId == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // Admin Audit Logs: completely hidden from public web clients
+    match /admin_audit_logs/{logId} {
+      allow read, write: if false;
+    }
+  }
+}

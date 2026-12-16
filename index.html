@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#143d29" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HALA-MITRA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>HALA-MITRA — Farm Machinery Rental</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    :root {
+      --green-950: #0d281b;
+      --green-900: #143d29;
+      --green-800: #1c5438;
+      --green-700: #256e49;
+      --lime: #c8eb67;
+      --lime-hover: #d5f37e;
+      --cream: #f4f6ef;
+      --surface: #ffffff;
+      --surface-soft: #f8faf4;
+      --ink: #132018;
+      --muted: #627066;
+      --line: rgba(20, 61, 41, 0.09);
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 8px rgba(13, 40, 27, 0.04);
+      --shadow-md: 0 10px 28px -4px rgba(13, 40, 27, 0.08), 0 4px 10px -2px rgba(13, 40, 27, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(13, 40, 27, 0.24);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
+      --font-sans: "Inter", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[lang="te"] body,
+    html[lang="te"] h1,
+    html[lang="te"] h2,
+    html[lang="te"] h3,
+    html[lang="te"] button {
+      font-family: "Noto Sans Telugu", "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; touch-action: manipulation; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .brand { font-family: var(--font-display); }
+    button, input, select, textarea { font: inherit; }
+    button {
+      cursor: pointer;
+      user-select: none;
+      min-height: 40px;
+      transition: transform 0.18s var(--spring), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .offline-bar {
+      background: #78350f;
+      color: #fef3c7;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+    }
+
+    .topbar {
+      min-height: calc(68px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) max(4vw, 20px) 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--green-900); font-size: 20px; }
+    .brandmark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      display: grid;
+      place-items: center;
+      color: var(--lime);
+      font-size: 20px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 8px 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pill.green { background: var(--green-900); color: #ffffff; border-color: var(--green-900); }
+    .pill.install { background: #ecf7d8; border-color: #b7dc78; color: var(--green-900); }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dff0cc, #c8eb67);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(20, 61, 41, 0.14);
+      display: grid;
+      place-items: center;
+      color: var(--green-900);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .layout { max-width: 1260px; margin: auto; padding: 26px 22px 96px; }
+    .rolebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+
+    .role-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e5ebe0;
+      border-radius: 14px;
+      padding: 4px;
+      min-width: 250px;
+    }
+    .role-glider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(13, 40, 27, 0.1);
+      transition: transform 0.32s var(--spring);
+      pointer-events: none;
+    }
+    .role-switch[data-active="vendor"] .role-glider { transform: translateX(100%); }
+    .role-switch button {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .role-switch button.active { color: var(--green-900); }
+
+    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--green-700); font-weight: 800; }
+
+    .hero {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(200, 235, 103, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, var(--green-950) 0%, var(--green-900) 55%, var(--green-800) 100%);
+      border-radius: 26px;
+      padding: 36px 38px;
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .hero h1 { font-size: clamp(24px, 3.6vw, 40px); line-height: 1.18; margin: 8px 0 12px; letter-spacing: -0.5px; font-weight: 800; }
+    .hero p { color: #d6e6d8; line-height: 1.6; max-width: 540px; margin: 0 0 24px; font-size: 15px; }
+    .hero .eyebrow { color: var(--lime); }
+    .hero-art { display: flex; align-items: center; justify-content: center; }
+    .hero-orb {
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 94px;
+    }
+
+    .searchbox {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1.25fr 1.1fr 0.95fr auto;
+      gap: 6px;
+      box-shadow: 0 18px 38px rgba(8, 25, 16, 0.28);
+      max-width: 920px;
+    }
+    .field { padding: 8px 14px; border-right: 1px solid var(--line); border-radius: 11px; }
+    .field label { display: block; font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.75px; margin-bottom: 4px; }
+    .field input, .field select { border: 0; outline: 0; width: 100%; color: var(--ink); background: transparent; font-size: 14px; font-weight: 600; }
+
+    .primary { background: var(--lime); color: var(--green-950); border: 0; border-radius: 13px; padding: 0 22px; min-height: 48px; font-weight: 800; font-size: 14px; }
+    .primary.dark { background: var(--green-900); color: #ffffff; padding: 12px 20px; }
+
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin: 32px 0 16px; gap: 12px; flex-wrap: wrap; }
+    .section-head h2 { font-size: 21px; margin: 4px 0 0; letter-spacing: -0.3px; font-weight: 800; }
+    .subtle { color: var(--muted); font-size: 13px; }
+
+    .categories { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 10px 18px; min-height: 42px; white-space: nowrap; color: #46554b; font-size: 13px; font-weight: 700; }
+    .cat.active { background: var(--green-900); border-color: var(--green-900); color: #ffffff; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring);
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+
+    .machine-visual {
+      height: 180px;
+      background: linear-gradient(145deg, #e7f0df 0%, #f3f5ec 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      position: relative;
+      overflow: hidden;
+    }
+    .machine-photo { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s var(--spring); }
+    .card:hover .machine-photo { transform: scale(1.04); }
+    .modal-photo { width: 100%; height: 190px; object-fit: cover; border-radius: 16px; margin: 12px 0 6px; display: block; border: 1px solid var(--line); }
+    .img-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid var(--line); display: block; }
+    .fleet-row { display: flex; align-items: center; gap: 10px; }
+    .fleet-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--green-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+      animation: pulseDot 1.8s infinite;
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .idle-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+
+    .heart {
+      position: absolute;
+      right: 12px;
+      top: 11px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .heart.saved { color: #e11d48; }
+
+    .cardbody { padding: 18px; }
+    .cardtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h3 { font-size: 16.5px; margin: 0 0 4px; font-weight: 700; }
+    .pill-tag { font-size: 11px; font-weight: 800; color: var(--green-900); background: #e9f2e1; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .location { font-size: 12.5px; color: var(--muted); margin: 8px 0 13px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { background: #f1f5ec; border-radius: 8px; padding: 5px 9px; font-size: 11px; color: #425447; font-weight: 700; }
+    .cardfoot { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 20px; font-weight: 800; color: var(--green-900); font-variant-numeric: tabular-nums; }
+    .price small { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .book-pill { border: 0; background: #e9f2e1; color: var(--green-900); font-size: 13px; font-weight: 800; padding: 10px 15px; border-radius: 11px; }
+    .card:hover .book-pill { background: var(--green-900); color: #ffffff; }
+    .textbtn { border: 0; background: transparent; color: var(--green-700); font-size: 13px; font-weight: 700; }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow-sm); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); }
+    .stat strong { display: block; font-family: var(--font-display); font-size: 28px; color: var(--green-900); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .monitor-panel { background: var(--surface); border: 1.5px solid rgba(20, 61, 41, 0.14); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-md); margin-top: 14px; }
+    .monitor-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+    .device-badge { display: inline-flex; align-items: center; gap: 7px; background: #eef2eb; color: var(--ink); border: 1px solid var(--line); padding: 5px 12px; border-radius: 99px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .device-badge.online { background: var(--green-950); color: var(--lime); border-color: var(--green-950); }
+    .unassigned-banner { background: #fef9ec; border: 1px solid #f5dfa8; color: #784f15; border-radius: 14px; padding: 13px 16px; margin-bottom: 16px; font-size: 13px; font-weight: 600; }
+
+    .tracking-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .s-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .s-box.gps-featured { grid-column: 1 / -1; background: linear-gradient(135deg, #f2f7ec 0%, #f9fbf6 100%); border-color: rgba(20, 61, 41, 0.16); }
+    .s-box.full { grid-column: 1 / -1; }
+    .s-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.75px; color: var(--green-700); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .s-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .s-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .s-item { background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .s-item small { display: block; font-size: 10px; color: var(--muted); font-weight: 800; letter-spacing: 0.4px; }
+    .s-item strong { display: block; font-family: var(--font-mono); font-size: 16px; color: var(--ink); margin-top: 3px; }
+    .st-chip-idle { background: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 99px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; }
+    .st-chip-ok { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 99px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; }
+    .st-chip-warn { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 99px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; }
+    .gps-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .maps-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; min-height: 42px; border-radius: 11px; background: var(--green-900); color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .maps-link.disabled { opacity: 0.45; pointer-events: none; }
+    .gps-sec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; min-height: 42px; border-radius: 11px; background: #ffffff; border: 1px solid var(--line); color: var(--green-900); font-size: 13px; font-weight: 700; text-decoration: none; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 800; }
+    tbody tr:hover { background: var(--surface-soft); }
+
+    .status { padding: 5px 10px; border-radius: 99px; background: #e4f5e7; color: #166534; font-size: 10.5px; font-weight: 800; display: inline-block; }
+    .status.pending { background: #fef3c7; color: #92400e; }
+    .status.booked { background: #dbeafe; color: #1e40af; }
+    .status.off { background: #fee2e2; color: #991b1b; }
+    .dev-tag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: #0f2d1f; color: #c8eb67; font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+
+    .action { border: 1px solid var(--line); background: #ffffff; border-radius: 10px; padding: 8px 12px; min-height: 36px; font-size: 12px; font-weight: 700; color: var(--green-900); margin-right: 5px; }
+    .action.accept { background: var(--green-900); color: #ffffff; border-color: var(--green-900); }
+    .action.monitor-btn { background: var(--lime); color: var(--green-950); border-color: #a8d442; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(20, 61, 41, 0.12); }
+    .action.monitor-btn:hover { background: var(--lime-hover); transform: translateY(-1px); }
+    .action.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .hidden { display: none !important; }
+
+    .modalback { position: fixed; inset: 0; background: rgba(10, 26, 18, 0.62); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px; z-index: 40; overflow-y: auto; }
+    .modal { background: #ffffff; border-radius: 24px; width: min(520px, 100%); max-height: 90dvh; overflow-y: auto; padding: 26px; box-shadow: var(--shadow-lg); }
+    .sheet-handle { display: none; width: 42px; height: 4px; border-radius: 99px; background: #d5ddd0; margin: -6px auto 14px; }
+    .modalhead { display: flex; justify-content: space-between; align-items: center; }
+    .close { border: 0; background: #f0f4ec; border-radius: 50%; width: 38px; height: 38px; font-size: 19px; display: grid; place-items: center; }
+    .modal h2 { margin: 8px 0 6px; font-size: 21px; }
+    .modalgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .modalbox { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+    .modalbox small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 800; }
+    .modalbox b { display: block; margin-top: 4px; font-size: 13.5px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 13px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--ink); font-size: 14px; }
+    .form-group input[type="file"] { padding: 9px 11px; cursor: pointer; }
+
+    .notice { background: #fef9ec; border: 1px solid #f5dfa8; border-radius: 13px; padding: 12px 14px; font-size: 12.5px; color: #784f15; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions button { padding: 13px; min-height: 48px; flex: 1; border-radius: 12px; font-size: 14px; }
+    .secondary { border: 1px solid var(--line); background: #ffffff; font-weight: 700; color: var(--ink); }
+
+    .help-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 14px; }
+    .help-tab { border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted); border-radius: 99px; padding: 6px 12px; min-height: 34px; font-size: 12px; font-weight: 700; }
+    .help-tab.active { background: var(--green-900); border-color: var(--green-900); color: #ffffff; }
+    .help-list { display: flex; flex-direction: column; gap: 8px; }
+    .help-item { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); overflow: hidden; }
+    .help-item summary { list-style: none; cursor: pointer; padding: 13px 14px; font-size: 13.5px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .help-item summary::-webkit-details-marker { display: none; }
+    .help-item summary::after { content: "＋"; font-size: 15px; color: var(--green-700); font-weight: 800; flex-shrink: 0; }
+    .help-item[open] summary::after { content: "−"; }
+    .help-item[open] { background: #ffffff; border-color: rgba(20, 61, 41, 0.2); }
+    .help-body { padding: 0 14px 14px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .help-body ol { margin: 6px 0 0; padding-left: 18px; }
+    .help-body li { margin-bottom: 4px; }
+
+    .empty { padding: 48px 24px; text-align: center; color: var(--muted); background: var(--surface); border-radius: 22px; border: 1px dashed rgba(20, 61, 41, 0.2); }
+    .empty h3 { color: var(--ink); margin: 8px 0 6px; font-size: 18px; }
+    .footer { margin-top: 52px; padding: 20px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--green-950); color: #ffffff; padding: 12px 20px; border-radius: 99px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25); z-index: 60; font-size: 13px; font-weight: 600; max-width: calc(100vw - 32px); text-align: center; }
+    .bottom-nav { display: none; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .searchbox { grid-template-columns: 1fr 1fr; }
+      .field:nth-child(2) { border-right: 0; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .topbar { min-height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0; }
+      .brand { font-size: 17px; gap: 8px; }
+      .brandmark { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+      .top-actions .pill.install, .top-actions #authBtn, .rolebar { display: none; }
+      .layout { padding: 14px 14px 96px; }
+      .hero { padding: 18px 16px; border-radius: 20px; }
+      .hero h1 { font-size: 21px; margin: 6px 0 14px; }
+      .hero p { display: none; }
+      .searchbox { grid-template-columns: 1fr 1fr 48px; gap: 6px; padding: 6px; }
+      .field { padding: 6px 10px; border-bottom: 0; }
+      .field:nth-child(2) { border-right: 0; }
+      .field.date-field { display: none; }
+      .field input, .field select, .form-group input, .form-group select, .form-group textarea { font-size: 16px; }
+      .searchbox .primary { padding: 0; min-height: 46px; font-size: 0; display: grid; place-items: center; }
+      .searchbox .primary::after { content: "🔍"; font-size: 17px; }
+      .section-head .eyebrow, #t-chooseOp { display: none; }
+      .section-head h2 { font-size: 18px; margin: 0; }
+      .grid, .tracking-grid { grid-template-columns: 1fr; gap: 12px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .monitor-panel { padding: 16px; border-radius: 20px; }
+      .s-box { padding: 13px 14px; border-radius: 15px; }
+      .s-item { padding: 9px 10px; }
+      .s-item strong { font-size: 14px; }
+      .s-row-3 { gap: 6px; }
+      .s-row-3 .s-item strong { font-size: 13px; }
+      .gps-actions { flex-direction: column; gap: 8px; }
+      .maps-link, .gps-sec-btn { width: 100%; min-height: 44px; }
+      .panel.mobile-cards { background: transparent; border: 0; box-shadow: none; padding: 0; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+      tbody td { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); text-align: right; font-size: 13px; }
+      tbody td:last-child { border-bottom: 0; }
+      tbody td::before { content: attr(data-label); font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); text-align: left; }
+      tbody td.empty-row { display: block; text-align: center; }
+      tbody td.empty-row::before { display: none; }
+      .fleet-row { justify-content: flex-end; }
+      .modalback { align-items: end; padding: 0; }
+      .modal { border-radius: 24px 24px 0 0; max-height: 92dvh; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); }
+      .sheet-handle { display: block; }
+      .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(18px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 30; }
+      .bottom-nav button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 46px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+      .bottom-nav button span.nav-ico { font-size: 19px; line-height: 1; }
+      .bottom-nav button.active { color: var(--green-900); }
+      .footer { flex-direction: column; text-align: center; }
+      .toast { bottom: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="offlineBanner" class="offline-bar hidden" data-i18n="offlineBar">
+    📡 Offline mode — reconnect to load live machinery or send booking requests.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark">🌱</div>
+      <span data-i18n="brandName">HALA-MITRA</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill install hidden" id="installBtn" data-i18n="installBtn">📲 Install</button>
+      <button class="pill" id="helpBtn" data-i18n="helpBtn">❓ Help</button>
+      <button class="pill" id="langBtn">తెలుగు</button>
+      <button class="pill green" id="authBtn">Sign in</button>
+      <div class="avatar" id="userAvatar" title="Account">HM</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="rolebar">
+      <div>
+        <div class="eyebrow" data-i18n="pilot">Hourly Agricultural Equipment Rental</div>
+        <div class="subtle" data-i18n="subtitle" style="margin-top: 4px;">One platform. Farmers, machinery owners and transparent hourly rentals.</div>
+      </div>
+      <div class="role-switch" id="roleSwitch" data-active="farmer" aria-label="Choose portal">
+        <div class="role-glider"></div>
+        <button class="active" data-role="farmer" id="btnRoleFarmer" data-i18n="farmerTab">🌾 Farmer</button>
+        <button data-role="vendor" id="btnRoleVendor" data-i18n="vendorTab">🚜 Vendor</button>
+      </div>
+    </div>
+
+    <!-- FARMER VIEW -->
+    <section id="farmerView">
+      <div class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="heroEyebrow">Hourly Farm Machinery</div>
+          <h1 data-i18n="heroTitle">Get farm work done, without owning every machine.</h1>
+          <p data-i18n="heroDesc">Discover suitable farm machinery near your village, compare transparent hourly rental rates and request the equipment you need.</p>
+          <div class="searchbox">
+            <div class="field">
+              <label data-i18n="lblWork">Work</label>
+              <select id="operation"></select>
+            </div>
+            <div class="field">
+              <label data-i18n="lblPlace">Village / Area</label>
+              <input id="place" placeholder="Enter village or area" />
+            </div>
+            <div class="field date-field">
+              <label data-i18n="lblDate">Rental date</label>
+              <input id="date" type="date" />
+            </div>
+            <button class="primary" id="searchBtn" data-i18n="searchBtn">Find machines →</button>
+          </div>
+        </div>
+        <div class="hero-art"><div class="hero-orb">🚜</div></div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" data-i18n="browseEyebrow">Browse by activity</div>
+          <h2 data-i18n="browseTitle">What are you planning to do?</h2>
+        </div>
+        <span class="subtle" id="t-chooseOp" data-i18n="chooseOp">Choose an operation</span>
+      </div>
+
+      <div class="categories" id="categories"></div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" data-i18n="invEyebrow">Live inventory · Hourly rates</div>
+          <h2 data-i18n="invTitle">Available machinery</h2>
+          <div class="subtle" id="resultCount">Loading machinery...</div>
+        </div>
+        <button class="textbtn" id="resetBtn" data-i18n="resetBtn">Reset ↗</button>
+      </div>
+
+      <div class="grid" id="machineGrid"></div>
+
+      <div id="farmerBookingsSection" class="hidden" style="margin-top: 36px;">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="yourActivity">Your activity</div>
+            <h2 data-i18n="myRentalRequests">My Rental Requests</h2>
+          </div>
+          <span class="subtle" id="farmerBookingCount">0</span>
+        </div>
+        <div class="panel mobile-cards">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thMachine">Machine</th>
+                <th data-i18n="thVendor">Vendor</th>
+                <th data-i18n="thDateHours">Date & Hours</th>
+                <th data-i18n="thTotalEst">Total Estimate</th>
+                <th data-i18n="thStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody id="farmerBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDOR VIEW -->
+    <section id="vendorView" class="hidden">
+      <div id="vendorOverviewPane">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="vendorWorkspace">Vendor workspace</div>
+            <h2 id="vendorGreeting">Welcome, rental partner</h2>
+            <div class="subtle" data-i18n="vendorSub">Manage your fleet, live device tracking and farmer requests.</div>
+          </div>
+          <button class="primary dark" id="openAddMachineBtn" data-i18n="addMachineBtn">＋ Add machine</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span data-i18n="statActiveLbl">ACTIVE MACHINES</span><strong id="statActive">0</strong><span data-i18n="statActiveSub">Live on marketplace</span></div>
+          <div class="stat"><span data-i18n="statPendingLbl">PENDING REQUESTS</span><strong id="statPending">0</strong><span data-i18n="statPendingSub">Needs response</span></div>
+          <div class="stat"><span data-i18n="statBookedLbl">BOOKED / ACTIVE</span><strong id="statConfirmed">0</strong><span data-i18n="statBookedSub">Click Monitor to track</span></div>
+          <div class="stat"><span data-i18n="statRevLbl">REVENUE EST.</span><strong id="statRevenue">₹0</strong><span data-i18n="statRevSub">Confirmed hours</span></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="ordersEyebrow">Orders</div>
+            <h2 data-i18n="incomingRequests">Incoming booking requests</h2>
+          </div>
+        </div>
+        <div class="panel mobile-cards">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thFarmer">Farmer</th>
+                <th data-i18n="thMachine">Machine</th>
+                <th data-i18n="thDateHours">Date & Hours</th>
+                <th data-i18n="thTotal">Total</th>
+                <th data-i18n="thStatus">Status</th>
+                <th data-i18n="thAction">Action</th>
+              </tr>
+            </thead>
+            <tbody id="vendorBookingsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="yourFleet">Your fleet</div>
+            <h2 data-i18n="myListedMachinery">My listed machinery</h2>
+          </div>
+        </div>
+        <div class="panel mobile-cards">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thMachine">Machine</th>
+                <th data-i18n="thSpec">Operation / Spec</th>
+                <th data-i18n="thCentre">Centre / Village</th>
+                <th data-i18n="thHourlyRate">Hourly Rate</th>
+                <th data-i18n="thStatus">Status</th>
+                <th data-i18n="thManage">Manage</th>
+              </tr>
+            </thead>
+            <tbody id="vendorMachinesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PER-MACHINE LIVE TRACKING DASHBOARD -->
+      <div id="vendorMonitorPane" class="hidden">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="onboardTracking">Onboard Device Tracking · Live Stream</div>
+            <h2 id="monMachineTitle">Machine Live Tracking</h2>
+          </div>
+          <button type="button" class="pill" id="backToVendorBtn" data-i18n="backToWorkspace">← Back to Workspace</button>
+        </div>
+        <div id="singleMachineMonitorHost"></div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span data-i18n="footerLeft">© 2026 HALA-MITRA · Farm Machinery Rental</span>
+      <button type="button" class="textbtn" id="footerHelpBtn" data-i18n="openHelpLink">❓ User Guide & Help Center</button>
+      <span data-i18n="footerRight">Firebase Auth · Cloud Firestore · Realtime Telemetry</span>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="active" id="mobExplore"><span class="nav-ico">🌾</span><span data-i18n="navExplore">Explore</span></button>
+    <button id="mobBookings"><span class="nav-ico">📋</span><span data-i18n="navBookings">Bookings</span></button>
+    <button id="mobVendor"><span class="nav-ico">🚜</span><span data-i18n="navVendor">Vendor</span></button>
+    <button id="mobAccount"><span class="nav-ico">👤</span><span data-i18n="navAccount">Account</span></button>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    /* ============================================================
+       EMAILJS CONFIGURATION (OTP + ORDER CONFIRMATION)
+       ============================================================ */
+    const EMAILJS_CONFIG = {
+      publicKey: "CcrwoYfejIBKjkEJI",
+      serviceId: "service_0hoale7",
+      otpTemplateId: "template_5q6o93p",
+      orderTemplateId: "template_0cfywtd"
+    };
+
+    if (window.emailjs) {
+      emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+    }
+
+    async function sendFarmerBookingEmail({ toEmail, toName, subject, message, booking }) {
+      if (!toEmail || !window.emailjs) return;
+      try {
+        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.orderTemplateId, {
+          to_email: toEmail,
+          to_name: toName || "Farmer",
+          subject,
+          message,
+          machine_name: booking.machineName,
+          vendor_name: booking.vendorName || "Rental Centre",
+          rental_date: booking.date,
+          hours: String(booking.hours),
+          total_amount: Number(booking.totalAmount || 0).toLocaleString("en-IN"),
+          status: booking.status
+        });
+      } catch (err) {
+        console.warn("Order email failed:", err);
+      }
+    }
+
+    /* ============================================================
+       FIREBASE & APP CONFIGURATION
+       ============================================================ */
+    const APP_CONFIG = {
+      firebase: {
+        apiKey: "AIzaSyDtsZntx30ISr2mQGJEWWgsAXTnLRqP3eQ",
+        authDomain: "church-wifi-prank.firebaseapp.com",
+        databaseURL: "https://church-wifi-prank-default-rtdb.firebaseio.com",
+        projectId: "church-wifi-prank",
+        storageBucket: "church-wifi-prank.firebasestorage.app",
+        messagingSenderId: "638083084268",
+        appId: "1:638083084268:web:e884ddff9eee0663885ac9",
+        measurementId: "G-VNQDKL3850"
+      },
+      rules: {
+        currencySymbol: "₹",
+        defaultHours: 2,
+        minHours: 1,
+        maxHours: 24,
+        minHourlyRate: 50
+      },
+      operations: [
+        { id: "Ploughing", emoji: "🚜", labelEn: "Ploughing", labelTe: "దున్నడం" },
+        { id: "Rotavation", emoji: "⚙️", labelEn: "Rotavation", labelTe: "రోటవేషన్" },
+        { id: "Harvesting", emoji: "🌾", labelEn: "Harvesting", labelTe: "కోత" },
+        { id: "Spraying", emoji: "💧", labelEn: "Spraying", labelTe: "పిచికారీ" },
+        { id: "Seeding", emoji: "🌰", labelEn: "Seeding", labelTe: "విత్తడం" }
+      ]
+    };
+
+    const app = initializeApp(APP_CONFIG.firebase);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+    const { currencySymbol, defaultHours, minHours, maxHours, minHourlyRate } = APP_CONFIG.rules;
+
+    let activeRtdbRef = null;
+    function detachTelemetryListener() {
+      if (activeRtdbRef) {
+        off(activeRtdbRef);
+        activeRtdbRef = null;
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js?v=21").catch(() => {});
+      });
+    }
+
+    /* ============================================================
+       ENGLISH / TELUGU TRANSLATION DICTIONARY
+       ============================================================ */
+    let lang = localStorage.getItem("hm_lang") === "te" ? "te" : "en";
+
+    const i18n = {
+      en: {
+        brandName: "HALA-MITRA", langBtn: "తెలుగు", helpBtn: "❓ Help", openHelpLink: "❓ User Guide & Help Center",
+        signIn: "Sign in", signOut: "Sign out", installBtn: "📲 Install",
+        offlineBar: "📡 Offline mode — reconnect to load live machinery or send booking requests.",
+        pilot: "Hourly Agricultural Equipment Rental",
+        subtitle: "One platform. Farmers, machinery owners and transparent hourly rentals.",
+        farmerTab: "🌾 Farmer", vendorTab: "🚜 Vendor",
+        heroEyebrow: "Hourly Farm Machinery",
+        heroTitle: "Get farm work done, without owning every machine.",
+        heroDesc: "Discover suitable farm machinery near your village, compare transparent hourly rental rates and request the equipment you need.",
+        lblWork: "Work", lblPlace: "Village / Area", placePh: "Enter village or area", lblDate: "Rental date", searchBtn: "Find machines →",
+        browseEyebrow: "Browse by activity", browseTitle: "What are you planning to do?", chooseOp: "Choose an operation",
+        invEyebrow: "Live inventory · Hourly rates", invTitle: "Available machinery", resetBtn: "Reset ↗",
+        allLabel: "All", allMachines: "All machines", liveBadge: "Live", perHour: "hour", hrs: "hrs", bookBtn: "Book →",
+        machinesAvail: "machines available", machineAvail: "machine available",
+        noMatchTitle: "No matching machines", noMatchDesc: "Try clearing your search filters or checking another village.",
+        noMachTitle: "No machinery listed yet", noMachDesc: "Vendors can register and publish agricultural equipment to appear here.",
+        yourActivity: "Your activity", myRentalRequests: "My Rental Requests", bookingsCount: "bookings", bookingCount: "booking",
+        noRequestsYet: "No rental requests yet.",
+        thMachine: "Machine", thVendor: "Vendor", thFarmer: "Farmer", thDateHours: "Date & Hours", thTotalEst: "Total Estimate",
+        thTotal: "Total", thStatus: "Status", thAction: "Action", thSpec: "Operation / Spec", thCentre: "Centre / Village",
+        thHourlyRate: "Hourly Rate", thManage: "Manage",
+        vendorWorkspace: "Vendor workspace", vendorWelcome: "Welcome, rental partner", vendorGoodDay: "Good day,",
+        vendorSub: "Manage your fleet, live device tracking and farmer requests.", addMachineBtn: "＋ Add machine",
+        statActiveLbl: "ACTIVE MACHINES", statActiveSub: "Live on marketplace", statPendingLbl: "PENDING REQUESTS", statPendingSub: "Needs response",
+        statBookedLbl: "BOOKED / ACTIVE", statBookedSub: "Click Monitor to track", statRevLbl: "REVENUE EST.", statRevSub: "Confirmed hours",
+        ordersEyebrow: "Orders", incomingRequests: "Incoming booking requests", yourFleet: "Your fleet", myListedMachinery: "My listed machinery",
+        noIncoming: "No incoming booking requests yet.", noFleet: "No machines listed yet.",
+        btnAccept: "Accept", btnReject: "Reject", btnMonitor: "📡 Monitor", btnEdit: "Edit", btnPause: "Pause", btnActivate: "Activate", btnDelete: "Delete",
+        stBooked: "Booked", stAvailable: "Available", stPaused: "Paused",
+        stRequested: "REQUESTED", stConfirmed: "CONFIRMED", stCompleted: "COMPLETED", stRejected: "REJECTED", stCancelled: "CANCELLED",
+        onboardTracking: "Onboard Device Tracking · Live Stream", backToWorkspace: "← Back to Workspace", liveTracking: "Live Tracking",
+        noDeviceAssigned: "No Device Assigned", waitingFor: "Waiting for", connected: "Connected",
+        unassignedWarn: "No monitoring device is assigned to this machine. Readings stay null until an administrator assigns a device (e.g., node_1) in the Admin Console.",
+        gpsTitle: "🛰️ GPS Location Tracking", satellites: "Satellites", lat: "LATITUDE", lng: "LONGITUDE",
+        trackMaps: "📍 Track on Google Maps ↗", copyCoords: "📋 Copy Coordinates", callFarmer: "📞 Call Farmer",
+        rtcTitle: "🕒 RTC Date & Time", dateLbl: "DATE", timeLbl: "TIME", envTitle: "🌡️ Ambient Environment", tempLbl: "TEMPERATURE", humLbl: "HUMIDITY",
+        vibTitle: "📳 Engine / Frame Vibration", vibStatusLbl: "VIBRATION SENSOR STATUS", mpuTitle: "🧭 MPU6050 Motion & Tilt", noData: "NO DATA", waitingFix: "Waiting for fix",
+        footerLeft: "© 2026 HALA-MITRA · Farm Machinery Rental", footerRight: "Firebase Auth · Cloud Firestore · Realtime Telemetry",
+        navExplore: "Explore", navBookings: "Bookings", navVendor: "Vendor", navAccount: "Account",
+        hourlyRental: "Hourly Rental", locationLbl: "Location", specLbl: "Specification", centreLbl: "Centre", hoursNeeded: "Hours Needed",
+        estTotal: "Estimated Total", backBtn: "Back", reqBooking: "Request booking", cancelBtn: "Cancel", saveChanges: "Save Changes", saving: "Saving...",
+        publishMachine: "Publish Machine", publishing: "Publishing...", accProfile: "Account & Profile",
+        editFarmerBtn: "✏️ Edit Farmer Details", editVendorBtn: "✏️ Edit Vendor Details", installAppBtn: "📲 Install HALA-MITRA App",
+        fullName: "Full Name", centreName: "Vendor / Rental Centre Name", phoneNum: "Phone Number", villageMandal: "Village / Mandal",
+        emailLogin: "Email (Account Login)", emailLbl: "Email", passLbl: "Password", passMin: "Password (min 6 characters)",
+        createAcc: "Create Account", registerAs: "I am registering as", farmerOpt: "🌾 Farmer (Rent Machinery)", vendorOpt: "🚜 Vendor / CHC (List Machinery)",
+        sendOtp: "Send OTP to Email →", sendingOtp: "Sending OTP...", enterOtp: "Enter 6-Digit OTP", verifyCreate: "Verify & Create", resendOtp: "Resend OTP",
+        otpSentNote: "We sent a 6-digit verification code to", addMachTitle: "Add Agricultural Machine", editMachTitle: "Edit Machine Details",
+        machNameLbl: "Machine Name / Model", machPhotoLbl: "Machine Photo (Optional)", removePhoto: "✕ Remove photo",
+        opCatLbl: "Operation Category", powerLbl: "Power / Capacity", condLbl: "Condition", descLbl: "Description & Terms", notSet: "Not set",
+        helpEyebrow: "User Guide", helpTitle: "HALA-MITRA Help Center", helpSub: "Quick step-by-step guides for Farmers and Vendors.",
+        helpTabAll: "All", helpTabFarmer: "🌾 Farmer", helpTabVendor: "🚜 Vendor", helpTabTech: "📡 Tracking & Mail", helpClose: "Got it"
+      },
+      te: {
+        brandName: "హల-మిత్ర", langBtn: "English", helpBtn: "❓ సహాయం", openHelpLink: "❓ సహాయ కేంద్రం & మార్గదర్శి",
+        signIn: "సైన్ ఇన్", signOut: "సైన్ అవుట్", installBtn: "📲 ఇన్‌స్టాల్",
+        offlineBar: "📡 ఆఫ్‌లైన్ మోడ్ — యంత్రాలను చూడటానికి లేదా బుక్ చేయడానికి ఇంటర్నెట్ ఆన్ చేయండి.",
+        pilot: "గంటల వారీ వ్యవసాయ యంత్రాల అద్దె",
+        subtitle: "ఒకే వేదిక. రైతులు, యంత్ర యజమానులు మరియు నమ్మకమైన గంటల వారీ అద్దె సేవలు.",
+        farmerTab: "🌾 రైతు", vendorTab: "🚜 యజమాని",
+        heroEyebrow: "గంటల వారీ వ్యవసాయ యంత్రాలు",
+        heroTitle: "ప్రతి యంత్రాన్ని కొనకుండానే మీ పొలం పనులు పూర్తి చేసుకోండి.",
+        heroDesc: "మీ గ్రామానికి సమీపంలోని వ్యవసాయ యంత్రాలను కనుగొనండి, గంటల వారీ అద్దె ధరలను పోల్చండి మరియు బుక్ చేసుకోండి.",
+        lblWork: "పని", lblPlace: "గ్రామం / ప్రాంతం", placePh: "గ్రామం లేదా ప్రాంతం పేరు", lblDate: "అద్దె తేదీ", searchBtn: "వెతకండి →",
+        browseEyebrow: "పని ఆధారంగా వెతకండి", browseTitle: "ఏ పని చేయాలనుకుంటున్నారు?", chooseOp: "ఒక పనిని ఎంచుకోండి",
+        invEyebrow: "లైవ్ ఇన్వెంటరీ · గంటల వారీ ధరలు", invTitle: "అందుబాటులో ఉన్న యంత్రాలు", resetBtn: "రీసెట్ ↗",
+        allLabel: "అన్నీ", allMachines: "అన్ని యంత్రాలు", liveBadge: "అందుబాటులో", perHour: "గంట", hrs: "గం.", bookBtn: "బుక్ చేయండి →",
+        machinesAvail: "యంత్రాలు అందుబాటులో ఉన్నాయి", machineAvail: "యంత్రం అందుబాటులో ఉంది",
+        noMatchTitle: "సరిపోయే యంత్రాలు లేవు", noMatchDesc: "దయచేసి ఫిల్టర్లను క్లియర్ చేయండి లేదా మరొక గ్రామం వెతకండి.",
+        noMachTitle: "ఇంకా యంత్రాలు జాబితా చేయబడలేదు", noMachDesc: "యంత్ర యజమానులు రిజిస్టర్ చేసుకుని యంత్రాలను ఇక్కడ చేర్చవచ్చు.",
+        yourActivity: "మీ బుకింగ్స్", myRentalRequests: "నా అద్దె అభ్యర్థనలు", bookingsCount: "బుకింగ్స్", bookingCount: "బుకింగ్",
+        noRequestsYet: "ఇంకా అద్దె అభ్యర్థనలు లేవు.",
+        thMachine: "యంత్రం", thVendor: "యజమాని", thFarmer: "రైతు", thDateHours: "తేదీ & గంటలు", thTotalEst: "మొత్తం అంచనా",
+        thTotal: "మొత్తం", thStatus: "స్థితి", thAction: "చర్య", thSpec: "పని / సామర్థ్యం", thCentre: "కేంద్రం / గ్రామం",
+        thHourlyRate: "గంట అద్దె", thManage: "నిర్వహణ",
+        vendorWorkspace: "యజమాని డాష్‌బోర్డ్", vendorWelcome: "స్వాగతం, యంత్ర యజమాని", vendorGoodDay: "నమస్కారం,",
+        vendorSub: "మీ యంత్రాలు, లైవ్ ట్రాకింగ్ మరియు రైతుల బుకింగ్స్ నిర్వహించండి.", addMachineBtn: "＋ యంత్రం చేర్చండి",
+        statActiveLbl: "యాక్టివ్ యంత్రాలు", statActiveSub: "మార్కెట్‌లో లైవ్", statPendingLbl: "పెండింగ్ అభ్యర్థనలు", statPendingSub: "స్పందన అవసరం",
+        statBookedLbl: "బుక్ అయినవి", statBookedSub: "ట్రాక్ చేయడానికి మానిటర్ నొక్కండి", statRevLbl: "ఆదాయం అంచనా", statRevSub: "నిర్ధారించిన గంటలు",
+        ordersEyebrow: "ఆర్డర్లు", incomingRequests: "వచ్చిన బుకింగ్ అభ్యర్థనలు", yourFleet: "మీ యంత్రాలు", myListedMachinery: "నా జాబితా చేసిన యంత్రాలు",
+        noIncoming: "ఇంకా బుకింగ్ అభ్యర్థనలు రాలేదు.", noFleet: "ఇంకా యంత్రాలు చేర్చలేదు.",
+        btnAccept: "అంగీకరించు", btnReject: "తిరస్కరించు", btnMonitor: "📡 మానిటర్", btnEdit: "సవరించు", btnPause: "ఆపు", btnActivate: "యాక్టివేట్", btnDelete: "తొలగించు",
+        stBooked: "బుక్ అయింది", stAvailable: "అందుబాటులో", stPaused: "నిలిపివేయబడింది",
+        stRequested: "అభ్యర్థించబడింది", stConfirmed: "నిర్ధారించబడింది", stCompleted: "పూర్తయింది", stRejected: "తిరస్కరించబడింది", stCancelled: "రద్దు చేయబడింది",
+        onboardTracking: "ఆన్‌బోర్డ్ డివైస్ ట్రాకింగ్ · లైవ్", backToWorkspace: "← వెనక్కి వెళ్ళండి", liveTracking: "లైవ్ ట్రాకింగ్",
+        noDeviceAssigned: "డివైస్ కేటాయించబడలేదు", waitingFor: "వేచి చూస్తోంది:", connected: "కనెక్ట్ అయింది",
+        unassignedWarn: "ఈ యంత్రానికి మానిటరింగ్ డివైస్ కేటాయించబడలేదు. అడ్మిన్ కన్సోల్‌లో డివైస్ (ఉదా: node_1) కేటాయించే వరకు రీడింగ్స్ ఖాళీగా ఉంటాయి.",
+        gpsTitle: "🛰️ GPS లొకేషన్ ట్రాకింగ్", satellites: "ఉపగ్రహాలు", lat: "అక్షాంశం (LAT)", lng: "రేఖాంశం (LNG)",
+        trackMaps: "📍 గూగుల్ మ్యాప్స్‌లో చూడండి ↗", copyCoords: "📋 కోఆర్డినేట్స్ కాపీ", callFarmer: "📞 రైతుకు కాల్ చేయండి",
+        rtcTitle: "🕒 తేదీ & సమయం (RTC)", dateLbl: "తేదీ", timeLbl: "సమయం", envTitle: "🌡️ వాతావరణ వివరాలు", tempLbl: "ఉష్ణోగ్రత", humLbl: "తేమ (Humidity)",
+        vibTitle: "📳 ఇంజిన్ వైబ్రేషన్", vibStatusLbl: "వైబ్రేషన్ సెన్సార్ స్థితి", mpuTitle: "🧭 MPU6050 కదలిక & వంపు", noData: "డేటా లేదు", waitingFix: "సిగ్నల్ కోసం వేచి ఉంది",
+        footerLeft: "© 2026 హల-మిత్ర · వ్యవసాయ యంత్రాల అద్దె", footerRight: "Firebase Auth · Cloud Firestore · లైవ్ టెలిమెట్రీ",
+        navExplore: "వెతకండి", navBookings: "బుకింగ్స్", navVendor: "యజమాని", navAccount: "ఖాతా",
+        hourlyRental: "గంటల వారీ అద్దె", locationLbl: "ప్రాంతం", specLbl: "సామర్థ్యం", centreLbl: "కేంద్రం", hoursNeeded: "అవసరమైన గంటలు",
+        estTotal: "మొత్తం అంచనా", backBtn: "వెనక్కి", reqBooking: "బుకింగ్ అభ్యర్థించండి", cancelBtn: "రద్దు", saveChanges: "మార్పులు సేవ్ చేయండి", saving: "సేవ్ అవుతోంది...",
+        publishMachine: "యంత్రం ప్రచురించండి", publishing: "ప్రచురిస్తోంది...", accProfile: "ఖాతా & ప్రొఫైల్",
+        editFarmerBtn: "✏️ రైతు వివరాలు సవరించండి", editVendorBtn: "✏️ యజమాని వివరాలు సవరించండి", installAppBtn: "📲 హల-మిత్ర యాప్ ఇన్‌స్టాల్ చేయండి",
+        fullName: "పూర్తి పేరు", centreName: "యజమాని / అద్దె కేంద్రం పేరు", phoneNum: "ఫోన్ నంబర్", villageMandal: "గ్రామం / మండలం",
+        emailLogin: "ఇమెయిల్ (లాగిన్)", emailLbl: "ఇమెయిల్", passLbl: "పాస్‌వర్డ్", passMin: "పాస్‌వర్డ్ (కనీసం 6 అక్షరాలు)",
+        createAcc: "ఖాతా సృష్టించండి", registerAs: "నేను ఇలా రిజిస్టర్ అవుతున్నాను", farmerOpt: "🌾 రైతు (యంత్రాలు అద్దెకు తీసుకోవడానికి)", vendorOpt: "🚜 యజమాని / CHC (యంత్రాలు అద్దెకు ఇవ్వడానికి)",
+        sendOtp: "ఇమెయిల్‌కు OTP పంపండి →", sendingOtp: "OTP పంపుతోంది...", enterOtp: "6-అంకెల OTP నమోదు చేయండి", verifyCreate: "ధృవీకరించి ఖాతా సృష్టించండి", resendOtp: "మళ్ళీ OTP పంపండి",
+        otpSentNote: "మేము 6-అంకెల వెరిఫికేషన్ కోడ్‌ను దీనికి పంపాము:", addMachTitle: "కొత్త వ్యవసాయ యంత్రం చేర్చండి", editMachTitle: "యంత్రం వివరాలు సవరించండి",
+        machNameLbl: "యంత్రం పేరు / మోడల్", machPhotoLbl: "యంత్రం ఫోటో (ఐచ్ఛికం)", removePhoto: "✕ ఫోటో తొలగించండి",
+        opCatLbl: "పని విభాగం", powerLbl: "పవర్ / సామర్థ్యం", condLbl: "స్థితి (Condition)", descLbl: "వివరణ & నిబంధనలు", notSet: "సెట్ చేయలేదు",
+        helpEyebrow: "సహాయ కేంద్రం", helpTitle: "హల-మిత్ర సహాయ కేంద్రం", helpSub: "రైతులు మరియు యజమానుల కోసం సులభమైన మార్గదర్శి.",
+        helpTabAll: "అన్నీ", helpTabFarmer: "🌾 రైతు", helpTabVendor: "🚜 యజమాని", helpTabTech: "📡 ట్రాకింగ్ & ఇమెయిల్", helpClose: "అర్థమైంది"
+      }
+    };
+
+    const HELP_ARTICLES = [
+      {
+        cat: "farmer",
+        qEn: "How do I book farm machinery as a Farmer?",
+        aEn: "<ol><li>Sign in or create a <b>Farmer</b> account using your email and 6-digit OTP.</li><li>Select the farm work (Ploughing, Harvesting, etc.) or enter your village name.</li><li>Tap <b>Book →</b> on any machine, choose your date and hours, and tap <b>Request booking</b>.</li><li>Track status under <b>My Rental Requests</b> and check your email for confirmation.</li></ol>",
+        qTe: "రైతుగా వ్యవసాయ యంత్రాన్ని ఎలా బుక్ చేయాలి?",
+        aTe: "<ol><li>మీ ఇమెయిల్ మరియు 6-అంకెల OTP తో <b>రైతు</b> ఖాతా సృష్టించండి లేదా సైన్ ఇన్ అవ్వండి.</li><li>అవసరమైన పనిని (దున్నడం, కోత మొదలైనవి) ఎంచుకోండి లేదా మీ గ్రామం పేరు టైప్ చేయండి.</li><li>యంత్రంపై <b>బుక్ చేయండి →</b> నొక్కి, తేదీ & గంటలు ఎంచుకుని <b>బుకింగ్ అభ్యర్థించండి</b>.</li><li><b>నా అద్దె అభ్యర్థనలు</b> లో స్థితి చూడండి మరియు నిర్ధారణ ఇమెయిల్ తనిఖీ చేయండి.</li></ol>"
+      },
+      {
+        cat: "vendor",
+        qEn: "How do I list, add photos, or edit my machines?",
+        aEn: "<ol><li>Register or sign in with a <b>Vendor</b> account to open the Vendor workspace.</li><li>Click <b>＋ Add machine</b>, fill in specs & hourly rate, and optionally upload a photo.</li><li>To change price, photo, or details later, click <b>Edit</b> next to that machine in <b>My listed machinery</b>.</li><li>Use <b>Pause / Activate</b> to temporarily hide or show a machine on the marketplace.</li></ol>",
+        qTe: "యజమానిగా యంత్రాలను ఎలా చేర్చాలి, ఫోటో పెట్టాలి లేదా సవరించాలి?",
+        aTe: "<ol><li><b>యజమాని</b> ఖాతాతో సైన్ ఇన్ అయి యజమాని డాష్‌బోర్డ్ తెరవండి.</li><li><b>＋ యంత్రం చేర్చండి</b> నొక్కి, ధర & వివరాలు నమోదు చేసి ఫోటో అప్‌లోడ్ చేయండి.</li><li>తర్వాత వివరాలు లేదా ఫోటో మార్చడానికి <b>నా జాబితా చేసిన యంత్రాలు</b> లో <b>సవరించు</b> నొక్కండి.</li><li>యంత్రాన్ని తాత్కాలికంగా ఆపడానికి <b>ఆపు / యాక్టివేట్</b> ఉపయోగించండి.</li></ol>"
+      },
+      {
+        cat: "farmer",
+        qEn: "How do I edit my Farmer or Vendor profile details?",
+        aEn: "Tap your <b>profile circle (initials)</b> in the top-right corner (or the <b>Account</b> tab on mobile), then tap <b>✏️ Edit Details</b> to update your name, phone number, or village.",
+        qTe: "నా రైతు లేదా యజమాని ప్రొఫైల్ వివరాలను ఎలా మార్చాలి?",
+        aTe: "కుడివైపు పైన ఉన్న మీ <b>ప్రొఫైల్ ఐకాన్</b> (లేదా మొబైల్‌లో <b>ఖాతా</b> ట్యాబ్) నొక్కి, <b>✏️ వివరాలు సవరించండి</b> ద్వారా పేరు, ఫోన్ నంబర్ మరియు గ్రామం మార్చుకోవచ్చు."
+      },
+      {
+        cat: "tech",
+        qEn: "Why does the Live Monitor show 'No Device Assigned'?",
+        aEn: "Each physical IoT monitoring unit (e.g., <code>node_1</code>) can only be attached to one machine at a time. Ask the administrator to assign <code>node_1</code> to that machine in the local Admin Console. Unassigned machines intentionally show blank/null readings.",
+        qTe: "లైవ్ మానిటర్‌లో 'డివైస్ కేటాయించబడలేదు' అని ఎందుకు చూపిస్తోంది?",
+        aTe: "ఒక భౌతిక IoT మానిటరింగ్ డివైస్ (ఉదా: <code>node_1</code>) ఒకేసారి ఒక యంత్రానికి మాత్రమే కనెక్ట్ అవుతుంది. అడ్మిన్ కన్సోల్‌లో ఆ యంత్రానికి డివైస్ కేటాయించే వరకు రీడింగ్స్ ఖాళీగా ఉంటాయి."
+      },
+      {
+        cat: "tech",
+        qEn: "Didn't receive the registration OTP or booking email?",
+        aEn: "<ol><li>Check your <b>Spam / Junk</b> folder and mark HALA-MITRA as safe.</li><li>Verify there are no typos in your email address.</li><li>Wait 10–15 seconds and tap <b>Resend OTP</b> if needed (OTPs expire after 5 minutes).</li></ol>",
+        qTe: "రిజిస్ట్రేషన్ OTP లేదా బుకింగ్ ఇమెయిల్ రాలేదా?",
+        aTe: "<ol><li>మీ ఇమెయిల్‌లోని <b>Spam / Junk</b> ఫోల్డర్‌ను తనిఖీ చేయండి.</li><li>మీరు నమోదు చేసిన ఇమెయిల్ చిరునామా సరిగ్గా ఉందో లేదో చూడండి.</li><li>10–15 సెకన్లు ఆగి అవసరమైతే <b>మళ్ళీ OTP పంపండి</b> నొక్కండి (OTP 5 నిమిషాల్లో గడువు ముగుస్తుంది).</li></ol>"
+      },
+      {
+        cat: "vendor",
+        qEn: "How do booking approvals and notifications work?",
+        aEn: "When a farmer requests your machine, it appears under <b>Incoming booking requests</b>. Clicking <b>Accept</b> confirms the booking, emails the farmer automatically, and unlocks the <b>📡 Monitor</b> button.",
+        qTe: "బుకింగ్ ఆమోదం మరియు నోటిఫికేషన్లు ఎలా పనిచేస్తాయి?",
+        aTe: "రైతు బుకింగ్ అభ్యర్థించినప్పుడు అది <b>వచ్చిన బుకింగ్ అభ్యర్థనలు</b> లో కనిపిస్తుంది. మీరు <b>అంగీకరించు</b> నొక్కితే రైతుకు నిర్ధారణ ఇమెయిల్ వెళ్తుంది మరియు <b>📡 మానిటర్</b> బటన్ అందుబాటులోకి వస్తుంది."
+      }
+    ];
+
+    const t = (key) => i18n[lang][key] ?? i18n.en[key] ?? key;
+
+    function translateOp(opId) {
+      const op = APP_CONFIG.operations.find((o) => o.id === opId);
+      return op ? (lang === "te" ? op.labelTe : op.labelEn) : opId;
+    }
+
+    function translateStatus(st) {
+      const map = { REQUESTED: "stRequested", CONFIRMED: "stConfirmed", COMPLETED: "stCompleted", REJECTED: "stRejected", CANCELLED: "stCancelled" };
+      return map[st] ? t(map[st]) : st;
+    }
+
+    /* ============================================================
+       HELP CENTER MODAL
+       ============================================================ */
+    function openHelpCenter(defaultCat = "all") {
+      let activeHelpCat = defaultCat;
+
+      function renderHelpItems() {
+        const listEl = document.getElementById("helpItemsHost");
+        const items = activeHelpCat === "all" ? HELP_ARTICLES : HELP_ARTICLES.filter((a) => a.cat === activeHelpCat);
+        listEl.innerHTML = items.map((item, idx) => `
+          <details class="help-item" ${idx === 0 ? "open" : ""}>
+            <summary>${esc(lang === "te" ? item.qTe : item.qEn)}</summary>
+            <div class="help-body">${lang === "te" ? item.aTe : item.aEn}</div>
+          </details>
+        `).join("");
+      }
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(t("helpEyebrow"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(t("helpTitle"))}</h2>
+            <p class="subtle" style="margin: 0;">${esc(t("helpSub"))}</p>
+            <div class="help-tabs" id="helpTabs">
+              <button type="button" class="help-tab ${activeHelpCat === "all" ? "active" : ""}" data-hc="all">${esc(t("helpTabAll"))}</button>
+              <button type="button" class="help-tab ${activeHelpCat === "farmer" ? "active" : ""}" data-hc="farmer">${esc(t("helpTabFarmer"))}</button>
+              <button type="button" class="help-tab ${activeHelpCat === "vendor" ? "active" : ""}" data-hc="vendor">${esc(t("helpTabVendor"))}</button>
+              <button type="button" class="help-tab ${activeHelpCat === "tech" ? "active" : ""}" data-hc="tech">${esc(t("helpTabTech"))}</button>
+            </div>
+            <div class="help-list" id="helpItemsHost"></div>
+            <div class="modal-actions">
+              <button type="button" class="primary dark" id="doneHelpBtn">${esc(t("helpClose"))}</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("doneHelpBtn").onclick = closeModal;
+
+      document.querySelectorAll("#helpTabs .help-tab").forEach((btn) => {
+        btn.onclick = () => {
+          activeHelpCat = btn.dataset.hc;
+          document.querySelectorAll("#helpTabs .help-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderHelpItems();
+        };
+      });
+
+      renderHelpItems();
+    }
+
+    document.getElementById("helpBtn").onclick = () => openHelpCenter("all");
+    document.getElementById("footerHelpBtn").onclick = () => openHelpCenter("all");
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      localStorage.setItem("hm_lang", lang);
+      document.getElementById("langBtn").textContent = t("langBtn");
+      document.getElementById("authBtn").textContent = currentUser ? t("signOut") : t("signIn");
+      document.getElementById("place").placeholder = t("placePh");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      const g = document.getElementById("vendorGreeting");
+      if (g) g.textContent = currentProfile?.name ? `${t("vendorGoodDay")} ${currentProfile.name}` : t("vendorWelcome");
+      renderOperationControls();
+      filterAndRenderMachines();
+      if (currentUser) {
+        if (currentProfile?.role === "vendor") loadVendorWorkspace();
+        else loadFarmerBookings();
+      }
+    }
+
+    /* ============================================================
+       PWA INSTALL & OFFLINE STATUS
+       ============================================================ */
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    if (!isStandalone && isIOS) installBtn.classList.remove("hidden");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) installBtn.classList.remove("hidden");
+    });
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          installBtn.classList.add("hidden");
+          toast("Installing HALA-MITRA...");
+        }
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modalback" id="modalBackdrop">
+            <div class="modal">
+              <div class="sheet-handle"></div>
+              <div class="modalhead"><span class="eyebrow">Install App</span><button class="close" id="closeModalBtn">×</button></div>
+              <h2>${esc(t("installAppBtn"))}</h2>
+              <div class="notice" style="margin-top: 12px;">1. Tap <strong>Share</strong> in Safari.<br/>2. Tap <strong>Add to Home Screen</strong>.</div>
+              <div class="modal-actions"><button class="primary dark" id="doneIosBtn">OK</button></div>
+            </div>
+          </div>`;
+        document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+        document.getElementById("closeModalBtn").onclick = closeModal;
+        document.getElementById("doneIosBtn").onclick = closeModal;
+      } else {
+        toast("Open browser menu (⋮) and tap 'Install app'.");
+      }
+    }
+    installBtn.onclick = triggerAppInstall;
+
+    function updateOnlineStatus() { document.getElementById("offlineBanner").classList.toggle("hidden", navigator.onLine); }
+    window.addEventListener("online", () => { updateOnlineStatus(); toast("Back online!"); });
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
+
+    /* ============================================================
+       STATE & HELPERS
+       ============================================================ */
+    let allMachines = [];
+    let currentUser = null;
+    let currentProfile = null;
+    let activeCategory = "All";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const safeImageUrl = (u) => { const s = String(u || "").trim(); return (s.startsWith("data:image/") || s.startsWith("https://") || s.startsWith("http://")) ? s : ""; };
+
+    function compressImageToDataUrl(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image file."));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl.length > 650000 ? canvas.toDataURL("image/jpeg", 0.5) : dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function toast(msg) {
+      const root = document.getElementById("toastRoot");
+      root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3400);
+    }
+
+    function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+    const getEmojiForType = (type) => (APP_CONFIG.operations.find((o) => o.id === type) || { emoji: "🚜" }).emoji;
+
+    function renderOperationControls() {
+      const opSelect = document.getElementById("operation");
+      const catBar = document.getElementById("categories");
+      const prevVal = opSelect.value || activeCategory || "All";
+
+      opSelect.innerHTML = `<option value="All">${esc(t("allMachines"))}</option>` +
+        APP_CONFIG.operations.map((o) => `<option value="${esc(o.id)}">${esc(translateOp(o.id))}</option>`).join("");
+      opSelect.value = prevVal;
+
+      catBar.innerHTML = `<button class="cat ${activeCategory === "All" ? "active" : ""}" data-cat="All">🌱 ${esc(t("allLabel"))}</button>` +
+        APP_CONFIG.operations.map((o) => `<button class="cat ${activeCategory === o.id ? "active" : ""}" data-cat="${esc(o.id)}">${esc(o.emoji)} ${esc(translateOp(o.id))}</button>`).join("");
+
+      catBar.querySelectorAll(".cat").forEach((btn) => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          catBar.querySelectorAll(".cat").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          opSelect.value = activeCategory;
+          filterAndRenderMachines();
+        };
+      });
+    }
+
+    document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "te" : "en"; applyLanguage(); };
+
+    function setMobileNavActive(id) {
+      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+    }
+
+    function showVendorOverview() {
+      detachTelemetryListener();
+      document.getElementById("vendorMonitorPane").classList.add("hidden");
+      document.getElementById("vendorOverviewPane").classList.remove("hidden");
+    }
+    document.getElementById("backToVendorBtn").onclick = showVendorOverview;
+
+    function setRoleView(role) {
+      document.getElementById("farmerView").classList.toggle("hidden", role !== "farmer");
+      document.getElementById("vendorView").classList.toggle("hidden", role !== "vendor");
+      document.getElementById("roleSwitch").dataset.active = role;
+      document.querySelectorAll(".role-switch button").forEach((b) => b.classList.toggle("active", b.dataset.role === role));
+      setMobileNavActive(role === "vendor" ? "mobVendor" : "mobExplore");
+      if (role === "vendor" && currentUser && currentProfile?.role === "vendor") {
+        showVendorOverview();
+        loadVendorWorkspace();
+      } else {
+        detachTelemetryListener();
+      }
+    }
+
+    document.getElementById("btnRoleFarmer").onclick = () => setRoleView("farmer");
+    document.getElementById("btnRoleVendor").onclick = () => {
+      if (!currentUser) return openAuthModal("register", "vendor");
+      if (currentProfile?.role !== "vendor") {
+        return toast(lang === "te" ? "రైతు ఖాతాలో ఉన్నారు. యజమాని ఖాతాకు మారడానికి సైన్ అవుట్ చేయండి." : "Signed in as Farmer. Sign out to switch to a Vendor account.");
+      }
+      setRoleView("vendor");
+    };
+
+    /* ============================================================
+       ACCOUNT SHEET & PROFILE EDITING
+       ============================================================ */
+    function openAccountSheet() {
+      if (!currentUser) return openAuthModal("login", "farmer");
+      const isVendor = currentProfile?.role === "vendor";
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(t("accProfile"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <div id="accViewMode">
+              <h2>${esc(currentProfile?.name || currentUser.email)}</h2>
+              <p class="subtle">${esc(currentUser.email)} · <b>${esc(isVendor ? t("navVendor") : t("farmerTab").replace("🌾 ", ""))}</b>${currentProfile?.emailVerified ? " · ✅" : ""}</p>
+              <div class="modalgrid">
+                <div class="modalbox"><small>${esc(t("lblPlace"))}</small><b>${esc(currentProfile?.village || t("notSet"))}</b></div>
+                <div class="modalbox"><small>${esc(t("phoneNum"))}</small><b>${esc(currentProfile?.phone || t("notSet"))}</b></div>
+              </div>
+              <div class="modal-actions" style="flex-direction: column;">
+                <button type="button" class="primary dark" id="openEditProfileBtn">${esc(isVendor ? t("editVendorBtn") : t("editFarmerBtn"))}</button>
+                <button type="button" class="secondary" id="sheetHelpBtn">${esc(t("openHelpLink"))}</button>
+                ${!isStandalone ? `<button type="button" class="secondary" id="sheetInstallBtn">${esc(t("installAppBtn"))}</button>` : ""}
+                <button type="button" class="secondary" style="color: #b91c1c; border-color: #fecaca;" id="sheetSignOutBtn">${esc(t("signOut"))}</button>
+              </div>
+            </div>
+            <form id="accEditForm" class="hidden">
+              <h2>${esc(isVendor ? t("editVendorBtn") : t("editFarmerBtn"))}</h2>
+              <div class="form-group"><label>${esc(isVendor ? t("centreName") : t("fullName"))}</label><input id="epName" required value="${esc(currentProfile?.name || "")}" /></div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("phoneNum"))}</label><input id="epPhone" type="tel" required value="${esc(currentProfile?.phone || "")}" /></div>
+                <div class="form-group"><label>${esc(t("villageMandal"))}</label><input id="epVillage" required value="${esc(currentProfile?.village || "")}" /></div>
+              </div>
+              <div class="form-group"><label>${esc(t("emailLogin"))}</label><input type="email" value="${esc(currentUser.email || "")}" disabled style="opacity: 0.65;" /></div>
+              <div class="modal-actions">
+                <button type="button" class="secondary" id="cancelEditProfileBtn">${esc(t("cancelBtn"))}</button>
+                <button type="submit" class="primary dark" id="saveProfileBtn">${esc(t("saveChanges"))}</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      const viewMode = document.getElementById("accViewMode");
+      const editForm = document.getElementById("accEditForm");
+      document.getElementById("openEditProfileBtn").onclick = () => { viewMode.classList.add("hidden"); editForm.classList.remove("hidden"); };
+      document.getElementById("cancelEditProfileBtn").onclick = () => { editForm.classList.add("hidden"); viewMode.classList.remove("hidden"); };
+      document.getElementById("sheetHelpBtn").onclick = () => openHelpCenter(isVendor ? "vendor" : "farmer");
+
+      editForm.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!navigator.onLine) return toast("Offline.");
+        const newName = document.getElementById("epName").value.trim();
+        const newPhone = document.getElementById("epPhone").value.trim();
+        const newVillage = document.getElementById("epVillage").value.trim();
+        if (!newName) return;
+
+        const saveBtn = document.getElementById("saveProfileBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = t("saving");
+
+        try {
+          await setDoc(doc(db, "users", currentUser.uid), { name: newName, phone: newPhone, village: newVillage }, { merge: true });
+          const nameChanged = currentProfile?.name !== newName;
+          currentProfile = { ...currentProfile, name: newName, phone: newPhone, village: newVillage };
+          document.getElementById("userAvatar").textContent = newName.slice(0, 2).toUpperCase();
+
+          if (isVendor) {
+            document.getElementById("vendorGreeting").textContent = `${t("vendorGoodDay")} ${newName}`;
+            if (nameChanged) {
+              const mSnap = await getDocs(query(collection(db, "machines"), where("vendorId", "==", currentUser.uid)));
+              await Promise.all(mSnap.docs.map((d) => updateDoc(d.ref, { vendorName: newName, centre: newName })));
+              await loadAllMachines();
+              await loadVendorWorkspace();
+            }
+          }
+          closeModal();
+          toast(lang === "te" ? "వివరాలు సేవ్ చేయబడ్డాయి!" : "Profile details updated!");
+        } catch (err) {
+          toast("Error: " + err.message);
+          saveBtn.disabled = false;
+          saveBtn.textContent = t("saveChanges");
+        }
+      };
+
+      const sInst = document.getElementById("sheetInstallBtn");
+      if (sInst) sInst.onclick = () => { closeModal(); triggerAppInstall(); };
+      document.getElementById("sheetSignOutBtn").onclick = async () => {
+        closeModal();
+        await signOut(auth);
+        toast(lang === "te" ? "సైన్ అవుట్ అయ్యారు." : "Signed out.");
+      };
+    }
+
+    document.getElementById("userAvatar").onclick = openAccountSheet;
+    document.getElementById("mobExplore").onclick = () => { setRoleView("farmer"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    document.getElementById("mobBookings").onclick = () => {
+      if (!currentUser) return openAuthModal("login", "farmer");
+      if (currentProfile?.role === "vendor") return setRoleView("vendor");
+      setRoleView("farmer");
+      setMobileNavActive("mobBookings");
+      document.getElementById("farmerBookingsSection").scrollIntoView({ behavior: "smooth" });
+    };
+    document.getElementById("mobVendor").onclick = () => document.getElementById("btnRoleVendor").click();
+    document.getElementById("mobAccount").onclick = openAccountSheet;
+
+    /* ============================================================
+       AUTH MODAL WITH 6-DIGIT EMAIL OTP
+       ============================================================ */
+    function openAuthModal(defaultTab = "login", defaultRole = "farmer") {
+      let pendingReg = null;
+      let generatedOtp = null;
+      let otpExpiresAt = 0;
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(t("brandName"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <div class="role-switch" id="modalAuthSwitch" data-active="${defaultTab === "register" ? "vendor" : "farmer"}" style="margin: 14px 0 18px; width: 100%;">
+              <div class="role-glider"></div>
+              <button type="button" id="mTabLogin" class="${defaultTab === "login" ? "active" : ""}">${esc(t("signIn"))}</button>
+              <button type="button" id="mTabRegister" class="${defaultTab === "register" ? "active" : ""}">${esc(t("createAcc"))}</button>
+            </div>
+            <form id="mLoginForm" class="${defaultTab === "login" ? "" : "hidden"}">
+              <div class="form-group"><label>${esc(t("emailLbl"))}</label><input id="mLoginEmail" type="email" autocomplete="email" required /></div>
+              <div class="form-group"><label>${esc(t("passLbl"))}</label><input id="mLoginPass" type="password" autocomplete="current-password" required /></div>
+              <div class="modal-actions"><button type="submit" class="primary dark">${esc(t("signIn"))}</button></div>
+            </form>
+            <form id="mRegForm" class="${defaultTab === "register" ? "" : "hidden"}">
+              <div class="form-group">
+                <label>${esc(t("registerAs"))}</label>
+                <select id="mRegRole">
+                  <option value="farmer" ${defaultRole === "farmer" ? "selected" : ""}>${esc(t("farmerOpt"))}</option>
+                  <option value="vendor" ${defaultRole === "vendor" ? "selected" : ""}>${esc(t("vendorOpt"))}</option>
+                </select>
+              </div>
+              <div class="form-group"><label>${esc(t("fullName"))} / ${esc(t("centreLbl"))}</label><input id="mRegName" required /></div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("phoneNum"))}</label><input id="mRegPhone" type="tel" required /></div>
+                <div class="form-group"><label>${esc(t("villageMandal"))}</label><input id="mRegVillage" required /></div>
+              </div>
+              <div class="form-group"><label>${esc(t("emailLbl"))}</label><input id="mRegEmail" type="email" required /></div>
+              <div class="form-group"><label>${esc(t("passMin"))}</label><input id="mRegPass" type="password" minlength="6" required /></div>
+              <div class="modal-actions"><button type="submit" class="primary dark" id="sendOtpBtn">${esc(t("sendOtp"))}</button></div>
+            </form>
+            <form id="mOtpForm" class="hidden">
+              <div class="notice" style="margin-bottom: 14px;">${esc(t("otpSentNote"))} <b id="otpTargetEmail"></b>.</div>
+              <div class="form-group">
+                <label>${esc(t("enterOtp"))}</label>
+                <input id="mOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required style="letter-spacing: 6px; font-weight: 800; text-align: center; font-size: 18px;" />
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="secondary" id="otpBackBtn">← ${esc(t("backBtn"))}</button>
+                <button type="submit" class="primary dark" id="verifyOtpBtn">${esc(t("verifyCreate"))}</button>
+              </div>
+              <div style="text-align: center; margin-top: 10px;"><button type="button" class="textbtn" id="resendOtpBtn">${esc(t("resendOtp"))}</button></div>
+            </form>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+
+      const sw = document.getElementById("modalAuthSwitch");
+      const tL = document.getElementById("mTabLogin");
+      const tR = document.getElementById("mTabRegister");
+      const fL = document.getElementById("mLoginForm");
+      const fR = document.getElementById("mRegForm");
+      const fOtp = document.getElementById("mOtpForm");
+
+      tL.onclick = () => { sw.dataset.active = "farmer"; tL.classList.add("active"); tR.classList.remove("active"); fL.classList.remove("hidden"); fR.classList.add("hidden"); fOtp.classList.add("hidden"); };
+      tR.onclick = () => { sw.dataset.active = "vendor"; tR.classList.add("active"); tL.classList.remove("active"); fR.classList.remove("hidden"); fL.classList.add("hidden"); fOtp.classList.add("hidden"); };
+
+      fL.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await signInWithEmailAndPassword(auth, document.getElementById("mLoginEmail").value.trim(), document.getElementById("mLoginPass").value);
+          closeModal();
+          toast(lang === "te" ? "సైన్ ఇన్ విజయవంతమైంది!" : "Signed in!");
+        } catch (err) {
+          toast("Sign in failed: " + err.message);
+        }
+      };
+
+      async function dispatchOtp(email, name) {
+        if (!window.emailjs) throw new Error("EmailJS failed to load.");
+        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        otpExpiresAt = Date.now() + 5 * 60 * 1000;
+        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.otpTemplateId, { to_email: email, to_name: name, otp: generatedOtp });
+      }
+
+      fR.onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("sendOtpBtn");
+        btn.disabled = true;
+        btn.textContent = t("sendingOtp");
+
+        pendingReg = {
+          role: document.getElementById("mRegRole").value,
+          name: document.getElementById("mRegName").value.trim(),
+          phone: document.getElementById("mRegPhone").value.trim(),
+          village: document.getElementById("mRegVillage").value.trim(),
+          email: document.getElementById("mRegEmail").value.trim(),
+          password: document.getElementById("mRegPass").value
+        };
+
+        try {
+          await dispatchOtp(pendingReg.email, pendingReg.name);
+          document.getElementById("otpTargetEmail").textContent = pendingReg.email;
+          fR.classList.add("hidden");
+          fOtp.classList.remove("hidden");
+          toast("OTP sent to " + pendingReg.email);
+        } catch (err) {
+          toast("OTP failed: " + (err.text || err.message));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t("sendOtp");
+        }
+      };
+
+      document.getElementById("otpBackBtn").onclick = () => { fOtp.classList.add("hidden"); fR.classList.remove("hidden"); };
+      document.getElementById("resendOtpBtn").onclick = async () => {
+        if (!pendingReg) return;
+        try { await dispatchOtp(pendingReg.email, pendingReg.name); toast("OTP resent to " + pendingReg.email); }
+        catch (err) { toast("Resend failed: " + (err.text || err.message)); }
+      };
+
+      fOtp.onsubmit = async (e) => {
+        e.preventDefault();
+        const entered = document.getElementById("mOtpInput").value.trim();
+        if (!generatedOtp || Date.now() > otpExpiresAt) return toast("OTP expired.");
+        if (entered !== generatedOtp) return toast("Invalid OTP.");
+
+        const btn = document.getElementById("verifyOtpBtn");
+        btn.disabled = true;
+        btn.textContent = t("saving");
+
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, pendingReg.email, pendingReg.password);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            name: pendingReg.name,
+            phone: pendingReg.phone,
+            village: pendingReg.village,
+            role: pendingReg.role,
+            email: pendingReg.email,
+            emailVerified: true,
+            favourites: [],
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          toast(lang === "te" ? "ఖాతా విజయవంతంగా సృష్టించబడింది!" : "Email verified & account created!");
+        } catch (err) {
+          toast("Error: " + err.message);
+          btn.disabled = false;
+          btn.textContent = t("verifyCreate");
+        }
+      };
+    }
+
+    document.getElementById("authBtn").onclick = async () => {
+      if (currentUser) {
+        await signOut(auth);
+        toast(lang === "te" ? "సైన్ అవుట్ అయ్యారు." : "Signed out.");
+      } else {
+        openAuthModal("login");
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const authBtn = document.getElementById("authBtn");
+      const avatar = document.getElementById("userAvatar");
+
+      if (!user) {
+        currentProfile = null;
+        detachTelemetryListener();
+        authBtn.textContent = t("signIn");
+        authBtn.classList.add("green");
+        avatar.textContent = "HM";
+        document.getElementById("farmerBookingsSection").classList.add("hidden");
+        setRoleView("farmer");
+        await loadAllMachines();
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        currentProfile = snap.exists() ? snap.data() : { name: user.email, role: "farmer", village: "", phone: "", favourites: [] };
+        authBtn.textContent = t("signOut");
+        authBtn.classList.remove("green");
+        avatar.textContent = (currentProfile.name || "U").slice(0, 2).toUpperCase();
+        await loadAllMachines();
+
+        if (currentProfile.role === "vendor") {
+          document.getElementById("vendorGreeting").textContent = `${t("vendorGoodDay")} ${currentProfile.name}`;
+          setRoleView("vendor");
+        } else {
+          setRoleView("farmer");
+          loadFarmerBookings();
+        }
+      } catch (err) {
+        toast("Profile error: " + err.message);
+      }
+    });
+
+    /* ============================================================
+       MARKETPLACE & BOOKING WORKFLOW
+       ============================================================ */
+    async function loadAllMachines() {
+      try {
+        const snap = await getDocs(query(collection(db, "machines"), where("status", "==", "APPROVED")));
+        allMachines = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          allMachines.push({
+            id: docSnap.id,
+            vendorId: d.vendorId,
+            vendorName: d.vendorName || "Vendor",
+            name: d.name,
+            type: d.type || d.category || "Ploughing",
+            emoji: d.emoji || getEmojiForType(d.type || d.category),
+            imageUrl: safeImageUrl(d.imageUrl),
+            hp: d.hp || `${d.horsepower || ""} HP`,
+            condition: d.condition || "Ready",
+            centre: d.centre || d.vendorName || "Rental Centre",
+            place: d.place || d.location || "",
+            price: Number(d.price || d.hourlyRate || 0),
+            deviceId: d.deviceId || "",
+            desc: d.desc || ""
+          });
+        });
+        filterAndRenderMachines();
+      } catch {
+        allMachines = [];
+        filterAndRenderMachines();
+      }
+    }
+
+    function renderMachines(list) {
+      const grid = document.getElementById("machineGrid");
+      grid.innerHTML = "";
+      document.getElementById("resultCount").textContent = `${list.length} ${list.length === 1 ? t("machineAvail") : t("machinesAvail")}`;
+
+      if (!list.length) {
+        const isFiltered = activeCategory !== "All" || document.getElementById("place").value.trim() !== "";
+        grid.innerHTML = isFiltered
+          ? `<div class="empty" style="grid-column: 1 / -1;"><h3>${esc(t("noMatchTitle"))}</h3><p>${esc(t("noMatchDesc"))}</p></div>`
+          : `<div class="empty" style="grid-column: 1 / -1;"><h3>${esc(t("noMachTitle"))}</h3><p>${esc(t("noMachDesc"))}</p></div>`;
+        return;
+      }
+
+      const favs = currentProfile?.favourites || [];
+      list.forEach((m) => {
+        const isFav = favs.includes(m.id);
+        const card = document.createElement("article");
+        card.className = "card";
+        const visualContent = m.imageUrl ? `<img src="${esc(m.imageUrl)}" alt="${esc(m.name)}" class="machine-photo" loading="lazy" />` : `<span>${esc(m.emoji)}</span>`;
+
+        card.innerHTML = `
+          <div class="machine-visual">
+            <span class="badge"><span class="live-dot"></span> ${esc(t("liveBadge"))}</span>
+            <button class="heart ${isFav ? "saved" : ""}" data-fav="${m.id}" aria-label="Save">${isFav ? "♥" : "♡"}</button>
+            ${visualContent}
+          </div>
+          <div class="cardbody">
+            <div class="cardtop">
+              <div><h3>${esc(m.name)}</h3><div class="subtle">${esc(m.centre)}</div></div>
+              <div class="pill-tag">${esc(translateOp(m.type))}</div>
+            </div>
+            <div class="location">📍 ${esc(m.place)}</div>
+            <div class="tags">${m.hp ? `<span class="tag">${esc(m.hp)}</span>` : ""}<span class="tag">${esc(m.condition)}</span></div>
+            <div class="cardfoot">
+              <div class="price">${esc(currencySymbol)}${m.price.toLocaleString("en-IN")} <small>/ ${esc(t("perHour"))}</small></div>
+              <button class="book-pill" data-open="${m.id}">${esc(t("bookBtn"))}</button>
+            </div>
+          </div>`;
+
+        grid.appendChild(card);
+        card.querySelector(`[data-open="${m.id}"]`).onclick = () => openMachineModal(m);
+        card.querySelector(`[data-fav="${m.id}"]`).onclick = () => toggleFavourite(m.id);
+      });
+    }
+
+    async function toggleFavourite(machineId) {
+      if (!currentUser) return openAuthModal("login");
+      const favs = new Set(currentProfile.favourites || []);
+      if (favs.has(machineId)) favs.delete(machineId);
+      else favs.add(machineId);
+      currentProfile.favourites = Array.from(favs);
+      await updateDoc(doc(db, "users", currentUser.uid), { favourites: currentProfile.favourites });
+      filterAndRenderMachines();
+    }
+
+    function filterAndRenderMachines() {
+      const op = document.getElementById("operation").value;
+      const placeQ = document.getElementById("place").value.trim().toLowerCase();
+      renderMachines(allMachines.filter((m) => (op === "All" || m.type === op) && (!placeQ || m.place.toLowerCase().includes(placeQ) || m.centre.toLowerCase().includes(placeQ))));
+    }
+
+    document.getElementById("searchBtn").onclick = filterAndRenderMachines;
+    document.getElementById("resetBtn").onclick = () => {
+      document.getElementById("operation").value = "All";
+      document.getElementById("place").value = "";
+      activeCategory = "All";
+      renderOperationControls();
+      filterAndRenderMachines();
+    };
+
+    function openMachineModal(m) {
+      const defaultDate = document.getElementById("date").value || new Date().toISOString().slice(0, 10);
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(translateOp(m.type))} · ${esc(t("hourlyRental"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(m.emoji)} ${esc(m.name)}</h2>
+            ${m.imageUrl ? `<img src="${esc(m.imageUrl)}" alt="${esc(m.name)}" class="modal-photo" />` : ""}
+            <p class="subtle">${esc(m.desc)}</p>
+            <div class="modalgrid">
+              <div class="modalbox"><small>${esc(t("thHourlyRate"))}</small><b>${esc(currencySymbol)}${m.price.toLocaleString("en-IN")} / ${esc(t("perHour"))}</b></div>
+              <div class="modalbox"><small>${esc(t("locationLbl"))}</small><b>${esc(m.place)}</b></div>
+              <div class="modalbox"><small>${esc(t("specLbl"))}</small><b>${esc(m.hp || "Standard")}</b></div>
+              <div class="modalbox"><small>${esc(t("centreLbl"))}</small><b>${esc(m.centre)}</b></div>
+            </div>
+            <div class="modalgrid" style="margin-top: 10px;">
+              <div class="form-group" style="margin: 0;"><label>${esc(t("lblDate"))}</label><input type="date" id="bookDate" value="${defaultDate}" /></div>
+              <div class="form-group" style="margin: 0;"><label>${esc(t("hoursNeeded"))}</label><input type="number" id="bookHours" inputmode="numeric" min="${minHours}" max="${maxHours}" value="${defaultHours}" /></div>
+            </div>
+            <div class="notice">${esc(t("estTotal"))}: <strong id="bookTotal">${esc(currencySymbol)}${(m.price * defaultHours).toLocaleString("en-IN")}</strong></div>
+            <div class="modal-actions">
+              <button class="secondary" id="cancelModalBtn">${esc(t("backBtn"))}</button>
+              <button class="primary dark" id="confirmBookBtn">${esc(t("reqBooking"))}</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("cancelModalBtn").onclick = closeModal;
+
+      const hrsIn = document.getElementById("bookHours");
+      const totEl = document.getElementById("bookTotal");
+      hrsIn.oninput = () => {
+        const h = Math.max(minHours, Math.min(maxHours, Number(hrsIn.value) || minHours));
+        totEl.textContent = `${currencySymbol}${(h * m.price).toLocaleString("en-IN")}`;
+      };
+
+      document.getElementById("confirmBookBtn").onclick = async () => {
+        if (!navigator.onLine) return toast("Offline.");
+        if (!currentUser) { closeModal(); return openAuthModal("login", "farmer"); }
+        if (currentProfile?.role === "vendor") return toast(lang === "te" ? "బుక్ చేయడానికి రైతు ఖాతాకు మారండి." : "Switch to a Farmer account to book.");
+
+        const date = document.getElementById("bookDate").value;
+        const hours = Math.max(minHours, Math.min(maxHours, Number(hrsIn.value) || minHours));
+        if (!date) return;
+
+        const btn = document.getElementById("confirmBookBtn");
+        btn.disabled = true;
+        btn.textContent = t("saving");
+
+        const bookingData = {
+          machineId: m.id,
+          machineName: m.name,
+          vendorId: m.vendorId,
+          vendorName: m.centre,
+          farmerId: currentUser.uid,
+          farmerName: currentProfile.name || currentUser.email,
+          farmerPhone: currentProfile.phone || "",
+          farmerEmail: currentUser.email || "",
+          date,
+          hours,
+          hourlyRate: m.price,
+          totalAmount: hours * m.price,
+          status: "REQUESTED",
+          createdAt: serverTimestamp()
+        };
+
+        try {
+          await addDoc(collection(db, "bookings"), bookingData);
+          await sendFarmerBookingEmail({
+            toEmail: bookingData.farmerEmail,
+            toName: bookingData.farmerName,
+            subject: `Booking Placed: ${m.name} (${date})`,
+            message: "Your farm machinery booking request has been placed. You will receive another email once the vendor confirms your order.",
+            booking: bookingData
+          });
+          closeModal();
+          toast(lang === "te" ? "బుకింగ్ అభ్యర్థన & ఇమెయిల్ పంపబడింది!" : "Booking request sent & email dispatched!");
+          loadFarmerBookings();
+        } catch (err) {
+          toast("Booking error: " + err.message);
+          btn.disabled = false;
+          btn.textContent = t("reqBooking");
+        }
+      };
+    }
+
+    async function loadFarmerBookings() {
+      if (!currentUser) return;
+      const section = document.getElementById("farmerBookingsSection");
+      const tbody = document.getElementById("farmerBookingsBody");
+      section.classList.remove("hidden");
+
+      try {
+        const snap = await getDocs(query(collection(db, "bookings"), where("farmerId", "==", currentUser.uid)));
+        document.getElementById("farmerBookingCount").textContent = `${snap.size} ${snap.size === 1 ? t("bookingCount") : t("bookingsCount")}`;
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-row subtle">${esc(t("noRequestsYet"))}</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const b = docSnap.data();
+          const stClass = (b.status === "CONFIRMED" || b.status === "COMPLETED") ? "" : (b.status === "REJECTED" || b.status === "CANCELLED") ? "off" : "pending";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td data-label="${esc(t("thMachine"))}"><b>${esc(b.machineName)}</b></td>
+            <td data-label="${esc(t("thVendor"))}">${esc(b.vendorName || "")}</td>
+            <td data-label="${esc(t("thDateHours"))}">${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b></td>
+            <td data-label="${esc(t("thTotalEst"))}"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
+            <td data-label="${esc(t("thStatus"))}"><span class="status ${stClass}">${esc(translateStatus(b.status))}</span></td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-row subtle">Error: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    /* ============================================================
+       ADMIN-ASSIGNED PER-MACHINE LIVE TELEMETRY MONITOR
+       ============================================================ */
+    async function openMachineMonitor(booking) {
+      detachTelemetryListener();
+      document.getElementById("vendorOverviewPane").classList.add("hidden");
+      document.getElementById("vendorMonitorPane").classList.remove("hidden");
+      document.getElementById("monMachineTitle").textContent = `${booking.machineName} — ${t("liveTracking")}`;
+
+      let assignedDeviceId = "";
+      try {
+        if (booking.machineId) {
+          const mSnap = await getDoc(doc(db, "machines", booking.machineId));
+          if (mSnap.exists()) assignedDeviceId = (mSnap.data().deviceId || "").trim();
+        }
+      } catch {}
+
+      const host = document.getElementById("singleMachineMonitorHost");
+      host.innerHTML = `
+        <div class="monitor-panel">
+          <div class="monitor-head">
+            <div>
+              <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                <h3 style="margin: 0; font-size: 19px;">🚜 ${esc(booking.machineName)}</h3>
+                <span class="device-badge" id="m-conn-badge">
+                  <span class="idle-dot" id="m-conn-dot"></span>
+                  <span id="m-conn-text">${assignedDeviceId ? `${esc(t("waitingFor"))} ${esc(assignedDeviceId)}` : esc(t("noDeviceAssigned"))}</span>
+                </span>
+              </div>
+              <div class="subtle" style="margin-top: 5px;">${esc(t("thFarmer"))}: <b>${esc(booking.farmerName)}</b> · ${esc(booking.date)} · <b>${booking.hours} ${esc(t("hrs"))}</b></div>
+            </div>
+          </div>
+
+          ${!assignedDeviceId ? `<div class="unassigned-banner">⚠️ ${esc(t("unassignedWarn"))}</div>` : ""}
+
+          <div class="tracking-grid">
+            <div class="s-box gps-featured">
+              <div class="s-title"><span>${esc(t("gpsTitle"))}</span><span id="m-sat" class="st-chip-idle">${esc(t("satellites"))}: --</span></div>
+              <div class="s-row-2">
+                <div class="s-item"><small>${esc(t("lat"))}</small><strong id="m-lat">--</strong></div>
+                <div class="s-item"><small>${esc(t("lng"))}</small><strong id="m-lng">--</strong></div>
+              </div>
+              <div class="gps-actions">
+                <a class="maps-link disabled" id="m-map" href="#" target="_blank" rel="noopener noreferrer">${esc(t("trackMaps"))}</a>
+                <button type="button" class="gps-sec-btn" id="m-copy-gps">${esc(t("copyCoords"))}</button>
+                ${booking.farmerPhone ? `<a class="gps-sec-btn" href="tel:${esc(booking.farmerPhone)}">${esc(t("callFarmer"))}</a>` : ""}
+              </div>
+            </div>
+
+            <div class="s-box">
+              <div class="s-title"><span>${esc(t("rtcTitle"))}</span><span>DS3231</span></div>
+              <div class="s-row-2">
+                <div class="s-item"><small>${esc(t("dateLbl"))}</small><strong id="m-date">--/--/----</strong></div>
+                <div class="s-item"><small>${esc(t("timeLbl"))}</small><strong id="m-time">--:--:--</strong></div>
+              </div>
+            </div>
+
+            <div class="s-box">
+              <div class="s-title"><span>${esc(t("envTitle"))}</span><span>DHT22</span></div>
+              <div class="s-row-2">
+                <div class="s-item"><small>${esc(t("tempLbl"))}</small><strong id="m-temp">-- °C</strong></div>
+                <div class="s-item"><small>${esc(t("humLbl"))}</small><strong id="m-hum">-- %</strong></div>
+              </div>
+            </div>
+
+            <div class="s-box full">
+              <div class="s-title"><span>${esc(t("vibTitle"))}</span><span id="m-vib-chip" class="st-chip-idle">${esc(t("noData"))}</span></div>
+              <div class="s-item"><small>${esc(t("vibStatusLbl"))}</small><strong id="m-vib">--</strong></div>
+            </div>
+
+            <div class="s-box full">
+              <div class="s-title"><span>${esc(t("mpuTitle"))}</span><span id="m-motion-chip" class="st-chip-idle">${esc(t("noData"))}</span></div>
+              <div class="s-row-3" style="margin-bottom: 10px;">
+                <div class="s-item"><small>ACCEL AX (m/s²)</small><strong id="m-ax">--</strong></div>
+                <div class="s-item"><small>ACCEL AY (m/s²)</small><strong id="m-ay">--</strong></div>
+                <div class="s-item"><small>ACCEL AZ (m/s²)</small><strong id="m-az">--</strong></div>
+              </div>
+              <div class="s-row-3">
+                <div class="s-item"><small>GYRO GX (deg/s)</small><strong id="m-gx">--</strong></div>
+                <div class="s-item"><small>GYRO GY (deg/s)</small><strong id="m-gy">--</strong></div>
+                <div class="s-item"><small>GYRO GZ (deg/s)</small><strong id="m-gz">--</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("m-copy-gps").onclick = async () => {
+        const lat = document.getElementById("m-lat").textContent;
+        const lng = document.getElementById("m-lng").textContent;
+        if (!lat || lat === "--" || lat === t("waitingFix")) return toast("No valid GPS fix.");
+        try { await navigator.clipboard.writeText(`${lat}, ${lng}`); toast(`GPS: ${lat}, ${lng}`); }
+        catch { toast(`GPS: ${lat}, ${lng}`); }
+      };
+
+      if (!assignedDeviceId) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      activeRtdbRef = ref(rtdb, `telemetry/${assignedDeviceId}`);
+      onValue(activeRtdbRef, (snap) => {
+        const d = snap.val();
+        if (!d) return;
+
+        document.getElementById("m-conn-badge").classList.add("online");
+        document.getElementById("m-conn-dot").className = "live-dot";
+        document.getElementById("m-conn-text").textContent = `${assignedDeviceId} · ${t("connected")}`;
+        document.getElementById("m-date").textContent = d.date || "--/--/----";
+        document.getElementById("m-time").textContent = d.time || "--:--:--";
+        document.getElementById("m-temp").textContent = d.temperature != null ? `${Number(d.temperature).toFixed(1)} °C` : "-- °C";
+        document.getElementById("m-hum").textContent = d.humidity != null ? `${Number(d.humidity).toFixed(1)} %` : "-- %";
+
+        const satChip = document.getElementById("m-sat");
+        const mapLink = document.getElementById("m-map");
+        satChip.textContent = `${t("satellites")}: ${d.satellites ?? "--"}`;
+
+        if (d.gpsFix && d.latitude != null && d.longitude != null) {
+          const latS = Number(d.latitude).toFixed(6);
+          const lngS = Number(d.longitude).toFixed(6);
+          document.getElementById("m-lat").textContent = latS;
+          document.getElementById("m-lng").textContent = lngS;
+          satChip.className = "st-chip-ok";
+          mapLink.href = d.mapsUrl || `https://www.google.com/maps?q=${latS},${lngS}`;
+          mapLink.classList.remove("disabled");
+        } else {
+          document.getElementById("m-lat").textContent = t("waitingFix");
+          document.getElementById("m-lng").textContent = t("waitingFix");
+          satChip.className = "st-chip-idle";
+          mapLink.href = "#";
+          mapLink.classList.add("disabled");
+        }
+
+        const vib = Boolean(d.vibration);
+        const vibText = d.vibrationText || (vib ? "VIBRATION DETECTED" : "NO VIBRATION");
+        document.getElementById("m-vib").textContent = vibText;
+        const vc = document.getElementById("m-vib-chip");
+        vc.textContent = vibText;
+        vc.className = vib ? "st-chip-warn" : "st-chip-ok";
+
+        const mot = d.motion || (d.mpuReady ? "STABLE" : "NOT CONNECTED");
+        const mc = document.getElementById("m-motion-chip");
+        mc.textContent = mot;
+        mc.className = mot.includes("ACTIVE") ? "st-chip-warn" : (d.mpuReady ? "st-chip-ok" : "st-chip-idle");
+
+        if (d.mpuReady) {
+          [["m-ax", d.ax], ["m-ay", d.ay], ["m-az", d.az], ["m-gx", d.gx], ["m-gy", d.gy], ["m-gz", d.gz]].forEach(([id, v]) => {
+            document.getElementById(id).textContent = Number(v ?? 0).toFixed(2);
+          });
+        } else {
+          ["m-ax", "m-ay", "m-az", "m-gx", "m-gy", "m-gz"].forEach((id) => {
+            document.getElementById(id).textContent = "--";
+          });
+        }
+      }, (err) => {
+        toast("Telemetry error: " + err.message);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ============================================================
+       VENDOR FLEET: ADD & EDIT MACHINE MODALS
+       ============================================================ */
+    function openEditMachineModal(machineId, m) {
+      let updatedImageUrl = safeImageUrl(m.imageUrl);
+      const currentType = m.type || m.category || "Ploughing";
+      const opOptions = APP_CONFIG.operations
+        .map((o) => `<option value="${esc(o.id)}" ${o.id === currentType ? "selected" : ""}>${esc(o.emoji)} ${esc(translateOp(o.id))}</option>`)
+        .join("");
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(t("yourFleet"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(t("editMachTitle"))}</h2>
+            <form id="editMachineForm">
+              <div class="form-group"><label>${esc(t("machNameLbl"))}</label><input id="emName" required value="${esc(m.name || "")}" /></div>
+              <div class="form-group">
+                <label>${esc(t("machPhotoLbl"))}</label>
+                <input id="emImage" type="file" accept="image/*" />
+                <img id="emPreview" class="img-preview ${updatedImageUrl ? "" : "hidden"}" src="${esc(updatedImageUrl)}" alt="Preview" />
+                <button type="button" class="textbtn ${updatedImageUrl ? "" : "hidden"}" id="emRemoveImgBtn" style="color: #b91c1c; margin-top: 4px; padding-left: 0;">${esc(t("removePhoto"))}</button>
+              </div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("opCatLbl"))}</label><select id="emType">${opOptions}</select></div>
+                <div class="form-group"><label>${esc(t("powerLbl"))}</label><input id="emHp" required value="${esc(m.hp || m.horsepower || "")}" /></div>
+              </div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("thHourlyRate"))} (${esc(currencySymbol)})</label><input id="emPrice" type="number" min="${minHourlyRate}" required value="${esc(m.price || m.hourlyRate || 0)}" /></div>
+                <div class="form-group"><label>${esc(t("thCentre"))}</label><input id="emPlace" required value="${esc(m.place || m.location || "")}" /></div>
+              </div>
+              <div class="form-group"><label>${esc(t("condLbl"))}</label><input id="emCondition" value="${esc(m.condition || "Ready")}" /></div>
+              <div class="form-group"><label>${esc(t("descLbl"))}</label><textarea id="emDesc" rows="2">${esc(m.desc || "")}</textarea></div>
+              <div class="modal-actions">
+                <button type="button" class="secondary" id="cancelModalBtn">${esc(t("cancelBtn"))}</button>
+                <button type="submit" class="primary dark" id="saveMachineBtn">${esc(t("saveChanges"))}</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("cancelModalBtn").onclick = closeModal;
+
+      const fileInput = document.getElementById("emImage");
+      const previewImg = document.getElementById("emPreview");
+      const removeImgBtn = document.getElementById("emRemoveImgBtn");
+
+      fileInput.onchange = async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        try {
+          updatedImageUrl = await compressImageToDataUrl(file);
+          previewImg.src = updatedImageUrl;
+          previewImg.classList.remove("hidden");
+          removeImgBtn.classList.remove("hidden");
+        } catch (err) {
+          toast("Image error: " + err.message);
+        }
+      };
+
+      removeImgBtn.onclick = () => {
+        updatedImageUrl = "";
+        fileInput.value = "";
+        previewImg.src = "";
+        previewImg.classList.add("hidden");
+        removeImgBtn.classList.add("hidden");
+      };
+
+      document.getElementById("editMachineForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!navigator.onLine) return toast("Offline.");
+        const btn = document.getElementById("saveMachineBtn");
+        btn.disabled = true;
+        btn.textContent = t("saving");
+        const type = document.getElementById("emType").value;
+
+        try {
+          await updateDoc(doc(db, "machines", machineId), {
+            name: document.getElementById("emName").value.trim(),
+            type,
+            emoji: getEmojiForType(type),
+            imageUrl: updatedImageUrl,
+            hp: document.getElementById("emHp").value.trim(),
+            price: Number(document.getElementById("emPrice").value),
+            place: document.getElementById("emPlace").value.trim(),
+            condition: document.getElementById("emCondition").value.trim() || "Ready",
+            desc: document.getElementById("emDesc").value.trim() || "Available for hourly farm rental."
+          });
+          closeModal();
+          toast(lang === "te" ? "యంత్రం వివరాలు సేవ్ చేయబడ్డాయి!" : "Machine details updated!");
+          await loadAllMachines();
+          await loadVendorWorkspace();
+        } catch (err) {
+          toast("Error: " + err.message);
+          btn.disabled = false;
+          btn.textContent = t("saveChanges");
+        }
+      };
+    }
+
+    document.getElementById("openAddMachineBtn").onclick = () => {
+      if (!currentUser || currentProfile?.role !== "vendor") return openAuthModal("register", "vendor");
+      let preparedImageUrl = "";
+      const opOptions = APP_CONFIG.operations
+        .map((o) => `<option value="${esc(o.id)}">${esc(o.emoji)} ${esc(translateOp(o.id))}</option>`)
+        .join("");
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(t("yourFleet"))}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(t("addMachTitle"))}</h2>
+            <form id="addMachineForm">
+              <div class="form-group"><label>${esc(t("machNameLbl"))}</label><input id="amName" required /></div>
+              <div class="form-group">
+                <label>${esc(t("machPhotoLbl"))}</label>
+                <input id="amImage" type="file" accept="image/*" />
+                <img id="amPreview" class="img-preview hidden" alt="Preview" />
+              </div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("opCatLbl"))}</label><select id="amType">${opOptions}</select></div>
+                <div class="form-group"><label>${esc(t("powerLbl"))}</label><input id="amHp" required placeholder="50 HP" /></div>
+              </div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group"><label>${esc(t("thHourlyRate"))} (${esc(currencySymbol)})</label><input id="amPrice" type="number" min="${minHourlyRate}" required /></div>
+                <div class="form-group"><label>${esc(t("thCentre"))}</label><input id="amPlace" required value="${esc(currentProfile.village || "")}" /></div>
+              </div>
+              <div class="form-group"><label>${esc(t("descLbl"))}</label><textarea id="amDesc" rows="2"></textarea></div>
+              <div class="modal-actions">
+                <button type="button" class="secondary" id="cancelModalBtn">${esc(t("cancelBtn"))}</button>
+                <button type="submit" class="primary dark" id="publishMachineBtn">${esc(t("publishMachine"))}</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("cancelModalBtn").onclick = closeModal;
+
+      const fileInput = document.getElementById("amImage");
+      const previewImg = document.getElementById("amPreview");
+
+      fileInput.onchange = async () => {
+        const file = fileInput.files?.[0];
+        if (!file) {
+          preparedImageUrl = "";
+          previewImg.classList.add("hidden");
+          previewImg.src = "";
+          return;
+        }
+        try {
+          preparedImageUrl = await compressImageToDataUrl(file);
+          previewImg.src = preparedImageUrl;
+          previewImg.classList.remove("hidden");
+        } catch (err) {
+          preparedImageUrl = "";
+          previewImg.classList.add("hidden");
+          toast("Image error: " + err.message);
+        }
+      };
+
+      document.getElementById("addMachineForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!navigator.onLine) return toast("Offline.");
+        const btn = document.getElementById("publishMachineBtn");
+        btn.disabled = true;
+        btn.textContent = t("publishing");
+        const type = document.getElementById("amType").value;
+
+        try {
+          await addDoc(collection(db, "machines"), {
+            vendorId: currentUser.uid,
+            vendorName: currentProfile.name,
+            centre: currentProfile.name,
+            name: document.getElementById("amName").value.trim(),
+            type,
+            emoji: getEmojiForType(type),
+            imageUrl: preparedImageUrl,
+            hp: document.getElementById("amHp").value.trim(),
+            price: Number(document.getElementById("amPrice").value),
+            place: document.getElementById("amPlace").value.trim(),
+            deviceId: "",
+            desc: document.getElementById("amDesc").value.trim() || "Available for hourly farm rental.",
+            condition: "Ready",
+            status: "APPROVED",
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          toast(lang === "te" ? "యంత్రం ప్రచురించబడింది!" : "Machine published!");
+          await loadAllMachines();
+          await loadVendorWorkspace();
+        } catch (err) {
+          toast("Error: " + err.message);
+          btn.disabled = false;
+          btn.textContent = t("publishMachine");
+        }
+      };
+    };
+
+    /* ============================================================
+       VENDOR WORKSPACE LOADER
+       ============================================================ */
+    async function loadVendorWorkspace() {
+      if (!currentUser) return;
+      const mBody = document.getElementById("vendorMachinesBody");
+      const bBody = document.getElementById("vendorBookingsBody");
+
+      try {
+        const [mSnap, bSnap] = await Promise.all([
+          getDocs(query(collection(db, "machines"), where("vendorId", "==", currentUser.uid))),
+          getDocs(query(collection(db, "bookings"), where("vendorId", "==", currentUser.uid)))
+        ]);
+
+        let pendingCount = 0;
+        let confirmedCount = 0;
+        let revenue = 0;
+        const bookedByMachineId = new Map();
+
+        bBody.innerHTML = "";
+        if (bSnap.empty) {
+          bBody.innerHTML = `<tr><td colspan="6" class="empty-row subtle">${esc(t("noIncoming"))}</td></tr>`;
+        } else {
+          bSnap.forEach((docSnap) => {
+            const b = { id: docSnap.id, ...docSnap.data() };
+            const isBooked = b.status === "CONFIRMED" || b.status === "COMPLETED";
+            if (b.status === "REQUESTED") pendingCount++;
+            if (isBooked) {
+              confirmedCount++;
+              revenue += Number(b.totalAmount || 0);
+              if (b.machineId && !bookedByMachineId.has(b.machineId)) bookedByMachineId.set(b.machineId, b);
+            }
+            const stClass = isBooked ? "" : (b.status === "REJECTED" || b.status === "CANCELLED") ? "off" : "pending";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td data-label="${esc(t("thFarmer"))}"><div><b>${esc(b.farmerName)}</b><br><small class="subtle">📞 ${esc(b.farmerPhone || "N/A")}</small></div></td>
+              <td data-label="${esc(t("thMachine"))}">${esc(b.machineName)}</td>
+              <td data-label="${esc(t("thDateHours"))}">${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b></td>
+              <td data-label="${esc(t("thTotal"))}"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
+              <td data-label="${esc(t("thStatus"))}"><span class="status ${stClass}">${esc(translateStatus(b.status))}</span></td>
+              <td data-label="${esc(t("thAction"))}">
+                <div>
+                  ${b.status === "REQUESTED"
+                    ? `<button class="action accept" data-acc="${b.id}">${esc(t("btnAccept"))}</button><button class="action danger" data-rej="${b.id}">${esc(t("btnReject"))}</button>`
+                    : isBooked
+                      ? `<button class="action monitor-btn" data-mon="${b.id}">${esc(t("btnMonitor"))}</button>`
+                      : `<span class="subtle">${esc(translateStatus(b.status))}</span>`}
+                </div>
+              </td>`;
+            bBody.appendChild(tr);
+
+            if (b.status === "REQUESTED") {
+              tr.querySelector(`[data-acc="${b.id}"]`).onclick = async () => {
+                await updateDoc(doc(db, "bookings", b.id), { status: "CONFIRMED" });
+                await sendFarmerBookingEmail({
+                  toEmail: b.farmerEmail,
+                  toName: b.farmerName,
+                  subject: `Order Confirmed: ${b.machineName} (${b.date})`,
+                  message: "Good news! Your farm machinery booking has been CONFIRMED by the vendor.",
+                  booking: { ...b, status: "CONFIRMED" }
+                });
+                toast(lang === "te" ? "బుకింగ్ నిర్ధారించబడింది & రైతుకు ఇమెయిల్ పంపబడింది!" : "Booking confirmed & confirmation email sent to farmer!");
+                loadVendorWorkspace();
+              };
+
+              tr.querySelector(`[data-rej="${b.id}"]`).onclick = async () => {
+                await updateDoc(doc(db, "bookings", b.id), { status: "REJECTED" });
+                await sendFarmerBookingEmail({
+                  toEmail: b.farmerEmail,
+                  toName: b.farmerName,
+                  subject: `Booking Declined: ${b.machineName} (${b.date})`,
+                  message: "Your machinery booking request was declined by the vendor. Please choose another available machine on HALA-MITRA.",
+                  booking: { ...b, status: "REJECTED" }
+                });
+                toast(lang === "te" ? "బుకింగ్ తిరస్కరించబడింది & రైతుకు తెలియజేయబడింది." : "Booking rejected & farmer notified.");
+                loadVendorWorkspace();
+              };
+            } else if (isBooked) {
+              tr.querySelector(`[data-mon="${b.id}"]`).onclick = () => openMachineMonitor(b);
+            }
+          });
+        }
+
+        let activeCount = 0;
+        mBody.innerHTML = "";
+        if (mSnap.empty) {
+          mBody.innerHTML = `<tr><td colspan="6" class="empty-row subtle">${esc(t("noFleet"))}</td></tr>`;
+        } else {
+          mSnap.forEach((docSnap) => {
+            const m = docSnap.data();
+            const id = docSnap.id;
+            const isLive = m.status === "APPROVED";
+            const ab = bookedByMachineId.get(id);
+            const img = safeImageUrl(m.imageUrl);
+            if (isLive) activeCount++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td data-label="${esc(t("thMachine"))}">
+                <div class="fleet-row">
+                  ${img ? `<img src="${esc(img)}" alt="${esc(m.name)}" class="fleet-thumb" />` : `<span>${esc(m.emoji || "🚜")}</span>`}
+                  <div><b>${esc(m.name)}</b>${m.deviceId ? `<br><span class="dev-tag">📡 ${esc(m.deviceId)}</span>` : ""}</div>
+                </div>
+              </td>
+              <td data-label="${esc(t("thSpec"))}">${esc(translateOp(m.type))} · ${esc(m.hp)}</td>
+              <td data-label="${esc(t("thCentre"))}">${esc(m.place)}</td>
+              <td data-label="${esc(t("thHourlyRate"))}"><b>${esc(currencySymbol)}${Number(m.price).toLocaleString("en-IN")} / ${esc(t("perHour"))}</b></td>
+              <td data-label="${esc(t("thStatus"))}">${ab ? `<span class="status booked">${esc(t("stBooked"))}</span>` : `<span class="status ${isLive ? "" : "pending"}">${esc(isLive ? t("stAvailable") : t("stPaused"))}</span>`}</td>
+              <td data-label="${esc(t("thManage"))}">
+                <div>
+                  ${ab ? `<button class="action monitor-btn" data-fleet-mon="${id}">${esc(t("btnMonitor"))}</button>` : ""}
+                  <button class="action" data-edit="${id}">${esc(t("btnEdit"))}</button>
+                  <button class="action" data-toggle="${id}">${esc(isLive ? t("btnPause") : t("btnActivate"))}</button>
+                  <button class="action danger" data-del="${id}">${esc(t("btnDelete"))}</button>
+                </div>
+              </td>`;
+            mBody.appendChild(tr);
+
+            if (ab) tr.querySelector(`[data-fleet-mon="${id}"]`).onclick = () => openMachineMonitor(ab);
+            tr.querySelector(`[data-edit="${id}"]`).onclick = () => openEditMachineModal(id, m);
+            tr.querySelector(`[data-toggle="${id}"]`).onclick = async () => {
+              await updateDoc(doc(db, "machines", id), { status: isLive ? "PAUSED" : "APPROVED" });
+              await loadAllMachines();
+              await loadVendorWorkspace();
+            };
+            tr.querySelector(`[data-del="${id}"]`).onclick = async () => {
+              await deleteDoc(doc(db, "machines", id));
+              await loadAllMachines();
+              await loadVendorWorkspace();
+            };
+          });
+        }
+
+        document.getElementById("statActive").textContent = String(activeCount);
+        document.getElementById("statPending").textContent = String(pendingCount);
+        document.getElementById("statConfirmed").textContent = String(confirmedCount);
+        document.getElementById("statRevenue").textContent = `${currencySymbol}${revenue.toLocaleString("en-IN")}`;
+      } catch (err) {
+        toast("Workspace error: " + err.message);
+      }
+    }
+
+    document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+    applyLanguage();
+    loadAllMachines();
+  </script>
+</body>
+</html>

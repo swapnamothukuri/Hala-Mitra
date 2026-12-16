@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#143d29" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HALA-MITRA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>HALA-MITRA — Farm Machinery Rental</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Telugu:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --green-950: #0d281b;
+      --green-900: #143d29;
+      --green-800: #1c5438;
+      --green-700: #256e49;
+      --lime: #c8eb67;
+      --lime-hover: #d5f37e;
+      --cream: #f4f6ef;
+      --surface: #ffffff;
+      --surface-soft: #f8faf4;
+      --ink: #132018;
+      --muted: #627066;
+      --line: rgba(20, 61, 41, 0.09);
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 8px rgba(13, 40, 27, 0.04);
+      --shadow-md: 0 10px 28px -4px rgba(13, 40, 27, 0.08), 0 4px 10px -2px rgba(13, 40, 27, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(13, 40, 27, 0.24);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-display: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
+      --font-sans: "Inter", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; touch-action: manipulation; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      overscroll-behavior-y: contain;
+    }
+
+    h1, h2, h3, .brand { font-family: var(--font-display); }
+    button, input, select, textarea { font: inherit; }
+    button {
+      cursor: pointer;
+      user-select: none;
+      min-height: 40px;
+      transition: transform 0.18s var(--spring), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .offline-bar {
+      background: #78350f;
+      color: #fef3c7;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+    }
+
+    .topbar {
+      min-height: calc(68px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) max(4vw, 20px) 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--green-900);
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    .brandmark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      display: grid;
+      place-items: center;
+      color: var(--lime);
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(20, 61, 41, 0.22);
+      flex-shrink: 0;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 8px 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .pill:hover { background: var(--surface-soft); border-color: rgba(20, 61, 41, 0.2); }
+    .pill.green { background: var(--green-900); color: #fff; border-color: var(--green-900); }
+    .pill.install { background: #ecf7d8; border-color: #b7dc78; color: var(--green-900); }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dff0cc, #c8eb67);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(20, 61, 41, 0.14);
+      display: grid;
+      place-items: center;
+      color: var(--green-900);
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .layout { max-width: 1260px; margin: auto; padding: 26px 22px 96px; }
+
+    .rolebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .role-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e5ebe0;
+      border-radius: 14px;
+      padding: 4px;
+      min-width: 250px;
+      border: 1px solid rgba(20, 61, 41, 0.06);
+    }
+
+    .role-glider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(13, 40, 27, 0.1);
+      transition: transform 0.32s var(--spring);
+      pointer-events: none;
+    }
+
+    .role-switch[data-active="vendor"] .role-glider { transform: translateX(100%); }
+    .role-switch button {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .role-switch button.active { color: var(--green-900); }
+
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--green-700);
+      font-weight: 800;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(200, 235, 103, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 95%, rgba(37, 110, 73, 0.65) 0%, transparent 50%),
+        linear-gradient(135deg, var(--green-950) 0%, var(--green-900) 55%, var(--green-800) 100%);
+      border-radius: 26px;
+      padding: 36px 38px;
+      color: white;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideUp 0.5s var(--spring) both;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 3.8vw, 42px);
+      line-height: 1.12;
+      margin: 8px 0 12px;
+      max-width: 600px;
+      letter-spacing: -1px;
+      font-weight: 800;
+    }
+
+    .hero p { color: #d6e6d8; line-height: 1.6; max-width: 540px; margin: 0 0 24px; font-size: 15px; }
+    .hero .eyebrow { color: var(--lime); }
+    .hero-art { display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+    .hero-orb {
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 94px;
+      box-shadow: 0 0 0 22px rgba(255, 255, 255, 0.03), 0 20px 40px rgba(0, 0, 0, 0.25);
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .searchbox {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1.25fr 1.1fr 0.95fr auto;
+      gap: 6px;
+      box-shadow: 0 18px 38px rgba(8, 25, 16, 0.28);
+      max-width: 920px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .field { padding: 8px 14px; border-right: 1px solid var(--line); border-radius: 11px; }
+    .field:focus-within { background: var(--surface-soft); }
+    .field label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      border: 0;
+      outline: 0;
+      width: 100%;
+      color: var(--ink);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .primary {
+      background: var(--lime);
+      color: var(--green-950);
+      border: 0;
+      border-radius: 13px;
+      padding: 0 22px;
+      min-height: 48px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 14px rgba(200, 235, 103, 0.35);
+    }
+    .primary:hover { background: var(--lime-hover); transform: translateY(-1px); }
+    .primary.dark { background: var(--green-900); color: #fff; padding: 12px 20px; box-shadow: 0 6px 18px rgba(20, 61, 41, 0.22); }
+    .primary.dark:hover { background: var(--green-800); }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin: 32px 0 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 21px; margin: 4px 0 0; letter-spacing: -0.4px; font-weight: 800; }
+    .subtle { color: var(--muted); font-size: 13px; }
+
+    .categories { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 99px;
+      padding: 10px 18px;
+      min-height: 42px;
+      white-space: nowrap;
+      color: #46554b;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat.active { background: var(--green-900); border-color: var(--green-900); color: #fff; box-shadow: 0 6px 16px rgba(20, 61, 41, 0.2); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s var(--spring), box-shadow 0.28s var(--spring), border-color 0.2s ease;
+      animation: cardReveal 0.45s var(--spring) backwards;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: rgba(20, 61, 41, 0.18); }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .machine-visual {
+      height: 158px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(200, 235, 103, 0.35), transparent 55%),
+        linear-gradient(145deg, #e7f0df 0%, #f3f5ec 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      position: relative;
+    }
+
+    .machine-emoji { transition: transform 0.35s var(--bounce); filter: drop-shadow(0 8px 12px rgba(13, 40, 27, 0.12)); }
+    .card:hover .machine-emoji { transform: scale(1.1) rotate(-3deg); }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--green-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .heart {
+      position: absolute;
+      right: 12px;
+      top: 11px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .heart.saved { color: #e11d48; animation: heartPop 0.35s var(--bounce); }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .cardbody { padding: 18px; }
+    .cardtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h3 { font-size: 16.5px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.2px; }
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-900);
+      background: #e9f2e1;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .location { font-size: 12.5px; color: var(--muted); margin: 8px 0 13px; font-weight: 500; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { background: #f1f5ec; border-radius: 8px; padding: 5px 9px; font-size: 11px; color: #425447; font-weight: 700; }
+
+    .cardfoot {
+      border-top: 1px solid var(--line);
+      margin-top: 15px;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price { font-size: 20px; font-weight: 800; color: var(--green-900); font-variant-numeric: tabular-nums; letter-spacing: -0.4px; }
+    .price small { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .book-pill {
+      border: 0;
+      background: #e9f2e1;
+      color: var(--green-900);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 15px;
+      min-height: 42px;
+      border-radius: 11px;
+    }
+    .card:hover .book-pill { background: var(--green-900); color: #fff; }
+    .textbtn { border: 0; background: transparent; color: var(--green-700); font-size: 13px; font-weight: 700; padding: 6px 8px; }
+
+    .skeleton-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+    .skel-box {
+      background: linear-gradient(90deg, #eaefe5 25%, #f4f7f0 50%, #eaefe5 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlideUp 0.4s var(--spring) both;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); }
+    .stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--green-900);
+      margin: 6px 0 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.6px;
+    }
+    .stat span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* Active Booked Fleet IoT Strip */
+    .iot-booked-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .iot-booked-card {
+      background: linear-gradient(135deg, #102e1f 0%, #17452f 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .iot-booked-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .iot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(200, 235, 103, 0.16);
+      color: var(--lime);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 800; }
+    tbody tr:hover { background: var(--surface-soft); }
+
+    .status {
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: #e4f5e7;
+      color: #166534;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-block;
+      letter-spacing: 0.3px;
+    }
+    .status.pending { background: #fef3c7; color: #92400e; }
+    .status.off { background: #fee2e2; color: #991b1b; }
+
+    .action {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 13px;
+      min-height: 38px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-900);
+      margin-right: 6px;
+    }
+    .action.accept { background: var(--green-900); color: #fff; border-color: var(--green-900); }
+    .action.telemetry { background: #ecf7d8; color: var(--green-950); border-color: #b7dc78; font-weight: 800; }
+    .action.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .hidden { display: none !important; }
+
+    .modalback {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 26, 18, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      z-index: 40;
+      overflow-y: auto;
+      animation: fadeIn 0.2s ease both;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      width: min(500px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      animation: modalPop 0.32s var(--spring) both;
+    }
+    .modal.wide { width: min(680px, 100%); }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet-handle { display: none; width: 42px; height: 4px; border-radius: 99px; background: #d5ddd0; margin: -6px auto 14px; }
+    .modalhead { display: flex; justify-content: space-between; align-items: center; }
+    .close {
+      border: 0;
+      background: #f0f4ec;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      font-size: 19px;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+    .modal h2 { margin: 8px 0 6px; font-size: 21px; letter-spacing: -0.4px; }
+    .modalgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .modalbox { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+    .modalbox small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; }
+    .modalbox b { display: block; margin-top: 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+    /* IoT Sensor Dashboard Styles */
+    .iot-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f0f5eb;
+      border: 1px solid #d7e4cc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin: 12px 0;
+    }
+    .iot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .iot-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+    }
+    .iot-card.full { grid-column: 1 / -1; }
+    .iot-card-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--green-700);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .iot-vals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .iot-vals.two { grid-template-columns: repeat(2, 1fr); }
+    .iot-metric small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .iot-metric strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .iot-pill-ok {
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+    .iot-pill-warn {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+    .maps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: var(--green-900);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .serial-box {
+      background: #0c1912;
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 14px;
+      border-radius: 14px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 10px 0 0;
+      border: 1px solid #1e3b2c;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--green-700);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 110, 73, 0.12);
+    }
+
+    .notice { background: #fef9ec; border: 1px solid #f5dfa8; border-radius: 13px; padding: 12px 14px; font-size: 12.5px; color: #784f15; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions button { padding: 13px; min-height: 48px; flex: 1; border-radius: 12px; font-size: 14px; }
+    .secondary { border: 1px solid var(--line); background: #fff; font-weight: 700; color: var(--ink); }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px dashed rgba(20, 61, 41, 0.2);
+    }
+    .empty h3 { color: var(--ink); margin: 8px 0 6px; font-size: 18px; }
+
+    .footer {
+      margin-top: 52px;
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green-950);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 99px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      z-index: 60;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      animation: toastUp 0.3s var(--spring) both;
+    }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .bottom-nav { display: none; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .searchbox { grid-template-columns: 1fr 1fr; }
+      .field:nth-child(2) { border-right: 0; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .topbar { min-height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0; }
+      .brand { font-size: 17px; gap: 8px; }
+      .brandmark { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+      .top-actions .pill.install, .top-actions #authBtn { display: none; }
+      .pill { padding: 6px 12px; font-size: 12px; min-height: 34px; }
+      .avatar { width: 36px; height: 36px; font-size: 12px; }
+      .rolebar { display: none; }
+      .layout { padding: 14px 14px 96px; }
+      .hero { padding: 18px 16px; border-radius: 20px; }
+      .hero .eyebrow { font-size: 10px; }
+      .hero h1 { font-size: 21px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -0.5px; }
+      .hero p { display: none; }
+
+      .searchbox { display: grid; grid-template-columns: 1fr 1fr 48px; gap: 6px; padding: 6px; border-radius: 15px; }
+      .field { padding: 6px 10px; border-right: 1px solid var(--line); border-bottom: 0; }
+      .field:nth-child(2) { border-right: 0; }
+      .field.date-field { display: none; }
+      .field label { font-size: 9px; margin-bottom: 2px; }
+      .field input, .field select, .form-group input, .form-group select, .form-group textarea { font-size: 16px; }
+      .searchbox .primary { padding: 0; min-height: 46px; border-radius: 11px; font-size: 0; display: grid; place-items: center; }
+      .searchbox .primary::after { content: "🔍"; font-size: 17px; }
+
+      .section-head { margin: 22px 0 12px; }
+      .section-head .eyebrow, #t-chooseOp { display: none; }
+      .section-head h2 { font-size: 18px; margin: 0; }
+      .cat { padding: 8px 14px; min-height: 38px; font-size: 12.5px; }
+
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .card { border-radius: 18px; }
+      .machine-visual { height: 126px; font-size: 58px; }
+      .cardbody { padding: 14px 16px; }
+      .card h3 { font-size: 15.5px; }
+      .location { margin: 5px 0 10px; font-size: 12px; }
+      .cardfoot { margin-top: 12px; padding-top: 12px; }
+      .price { font-size: 18px; }
+      .book-pill { padding: 8px 14px; min-height: 38px; font-size: 12.5px; }
+
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+      .stat { padding: 12px 14px; border-radius: 15px; }
+      .stat strong { font-size: 21px; margin: 4px 0 2px; }
+      .stat span { font-size: 10px; }
+
+      .iot-grid { grid-template-columns: 1fr; }
+
+      .panel.mobile-cards { background: transparent; border: 0; box-shadow: none; padding: 0; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        font-size: 13px;
+      }
+      tbody td:last-child { border-bottom: 0; padding-bottom: 2px; }
+      tbody td::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      tbody td.empty-row { display: block; text-align: center; padding: 20px 12px; }
+      tbody td.empty-row::before { display: none; }
+
+      .modalback { align-items: end; padding: 0; }
+      .modal, .modal.wide {
+        border-radius: 24px 24px 0 0;
+        max-height: 92dvh;
+        padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+        animation: sheetUp 0.34s var(--spring) both;
+      }
+      .modalgrid { gap: 8px; }
+      .sheet-handle { display: block; }
+      @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+        z-index: 30;
+      }
+      .bottom-nav button {
+        border: 0;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 46px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--muted);
+        padding: 4px 0;
+      }
+      .bottom-nav button span.nav-ico { font-size: 19px; line-height: 1; }
+      .bottom-nav button.active { color: var(--green-900); }
+      .footer { flex-direction: column; text-align: center; margin-top: 32px; }
+      .toast { bottom: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="offlineBanner" class="offline-bar hidden">
+    📡 Offline mode — reconnect to load live machinery or send booking requests.
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><div class="brandmark">🌱</div> HALA-MITRA</div>
+    <div class="top-actions">
+      <button class="pill install hidden" id="installBtn">📲 Install</button>
+      <button class="pill" id="langBtn">తెలుగు</button>
+      <button class="pill green" id="authBtn">Sign in</button>
+      <div class="avatar" id="userAvatar" title="Account">HM</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="rolebar">
+      <div>
+        <div class="eyebrow" id="t-pilot">Hourly Agricultural Equipment Rental</div>
+        <div class="subtle" id="t-subtitle" style="margin-top:4px">One platform. Farmers, machinery owners and transparent hourly rentals.</div>
+      </div>
+      <div class="role-switch" id="roleSwitch" data-active="farmer" aria-label="Choose portal">
+        <div class="role-glider"></div>
+        <button class="active" data-role="farmer" id="btnRoleFarmer">🌾 Farmer</button>
+        <button data-role="vendor" id="btnRoleVendor">🚜 Vendor</button>
+      </div>
+    </div>
+
+    <!-- FARMER VIEW -->
+    <section id="farmerView">
+      <div class="hero">
+        <div>
+          <div class="eyebrow" id="t-heroEyebrow">Hourly Farm Machinery</div>
+          <h1 id="t-heroTitle">Get farm work done, without owning every machine.</h1>
+          <p id="t-heroDesc">Discover suitable farm machinery near your village, compare transparent hourly rental rates and request the equipment you need.</p>
+          <div class="searchbox">
+            <div class="field">
+              <label id="t-lblWork">Work</label>
+              <select id="operation"></select>
+            </div>
+            <div class="field">
+              <label id="t-lblPlace">Village / Area</label>
+              <input id="place" placeholder="Enter village or area" />
+            </div>
+            <div class="field date-field">
+              <label id="t-lblDate">Rental date</label>
+              <input id="date" type="date" />
+            </div>
+            <button class="primary" id="searchBtn">Find machines →</button>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-orb">🚜</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" id="t-browseEyebrow">Browse by activity</div>
+          <h2 id="t-browseTitle">What are you planning to do?</h2>
+        </div>
+        <span class="subtle" id="t-chooseOp">Choose an operation</span>
+      </div>
+
+      <div class="categories" id="categories"></div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" id="t-invEyebrow">Live inventory · Hourly rates</div>
+          <h2 id="t-invTitle">Available machinery</h2>
+          <div class="subtle" id="resultCount">Loading machinery...</div>
+        </div>
+        <button class="textbtn" id="resetBtn">Reset ↗</button>
+      </div>
+
+      <div class="grid" id="machineGrid"></div>
+
+      <div id="farmerBookingsSection" class="hidden" style="margin-top: 36px;">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Your activity</div>
+            <h2>My Rental Requests</h2>
+          </div>
+          <span class="subtle" id="farmerBookingCount">0 bookings</span>
+        </div>
+        <div class="panel mobile-cards">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Vendor</th>
+                <th>Date & Hours</th>
+                <th>Total Estimate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="farmerBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDOR VIEW -->
+    <section id="vendorView" class="hidden">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Vendor workspace</div>
+          <h2 id="vendorGreeting">Welcome, rental partner</h2>
+          <div class="subtle">Manage your fleet, live device telemetry and farmer requests.</div>
+        </div>
+        <button class="primary dark" id="openAddMachineBtn">＋ Add machine</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>ACTIVE MACHINES</span><strong id="statActive">0</strong><span>Live on marketplace</span></div>
+        <div class="stat"><span>PENDING REQUESTS</span><strong id="statPending">0</strong><span>Needs response</span></div>
+        <div class="stat"><span>BOOKED / ACTIVE</span><strong id="statConfirmed">0</strong><span>IoT monitoring ready</span></div>
+        <div class="stat"><span>REVENUE EST.</span><strong id="statRevenue">₹0</strong><span>Confirmed hours</span></div>
+      </div>
+
+      <!-- Active Booked Machines — Live Device Telemetry Section -->
+      <div id="vendorTelemetrySection" class="hidden">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Field Telemetry · Onboard Sensor Unit</div>
+            <h2>Booked Machines — Live Device Monitor</h2>
+          </div>
+          <span class="subtle">Tap any booked machine to inspect RTC, DHT22, GPS, Vibration & MPU6050</span>
+        </div>
+        <div id="vendorBookedDevicesGrid" class="iot-booked-grid"></div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Orders</div>
+          <h2>Incoming booking requests</h2>
+        </div>
+      </div>
+      <div class="panel mobile-cards">
+        <table>
+          <thead>
+            <tr>
+              <th>Farmer</th>
+              <th>Machine</th>
+              <th>Date & Hours</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vendorBookingsBody">
+            <tr><td colspan="6" class="empty-row subtle">Sign in as a Vendor to view booking requests.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Your fleet</div>
+          <h2>My listed machinery</h2>
+        </div>
+      </div>
+      <div class="panel mobile-cards">
+        <table>
+          <thead>
+            <tr>
+              <th>Machine</th>
+              <th>Operation / Spec</th>
+              <th>Centre / Village</th>
+              <th>Hourly Rate</th>
+              <th>Status</th>
+              <th>Manage</th>
+            </tr>
+          </thead>
+          <tbody id="vendorMachinesBody">
+            <tr><td colspan="6" class="empty-row subtle">Sign in as a Vendor to manage your machines.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>© 2026 HALA-MITRA · Farm Machinery Rental</span>
+      <span>Firebase Auth & Cloud Firestore</span>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="active" id="mobExplore"><span class="nav-ico">🌾</span>Explore</button>
+    <button id="mobBookings"><span class="nav-ico">📋</span>Bookings</button>
+    <button id="mobVendor"><span class="nav-ico">🚜</span>Vendor</button>
+    <button id="mobAccount"><span class="nav-ico">👤</span>Account</button>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { APP_CONFIG } from "./app-config.js";
+    import {
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      collection,
+      query,
+      where,
+      getDocs,
+      getDoc,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const { currencySymbol, defaultHours, minHours, maxHours, minHourlyRate } = APP_CONFIG.rules;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW registration failed:", err));
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    if (!isStandalone && isIOS) installBtn.classList.remove("hidden");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) installBtn.classList.remove("hidden");
+    });
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          installBtn.classList.add("hidden");
+          toast("Installing HALA-MITRA app...");
+        }
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modalback" id="modalBackdrop">
+            <div class="modal">
+              <div class="sheet-handle"></div>
+              <div class="modalhead">
+                <span class="eyebrow">Install App</span>
+                <button class="close" id="closeModalBtn">×</button>
+              </div>
+              <h2>Add HALA-MITRA to Home Screen</h2>
+              <div class="notice" style="margin-top:12px;">
+                1. Tap the <strong>Share</strong> icon in Safari's bottom bar.<br/>
+                2. Tap <strong>Add to Home Screen</strong>.
+              </div>
+              <div class="modal-actions">
+                <button class="primary dark" id="doneIosBtn">Got it</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+        document.getElementById("closeModalBtn").onclick = closeModal;
+        document.getElementById("doneIosBtn").onclick = closeModal;
+      } else {
+        toast("Open browser menu (⋮) and tap 'Install app' or 'Add to Home Screen'.");
+      }
+    }
+
+    installBtn.onclick = triggerAppInstall;
+
+    function updateOnlineStatus() {
+      document.getElementById("offlineBanner").classList.toggle("hidden", navigator.onLine);
+    }
+    window.addEventListener("online", () => { updateOnlineStatus(); toast("Back online!"); });
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
+
+    let allMachines = [];
+    let currentUser = null;
+    let currentProfile = null;
+    let activeCategory = "All";
+    let lang = "en";
+
+    const i18n = {
+      en: {
+        langBtn: "తెలుగు",
+        pilot: "Hourly Agricultural Equipment Rental",
+        subtitle: "One platform. Farmers, machinery owners and transparent hourly rentals.",
+        farmerTab: "🌾 Farmer",
+        vendorTab: "🚜 Vendor",
+        heroEyebrow: "Hourly Farm Machinery",
+        heroTitle: "Get farm work done, without owning every machine.",
+        heroDesc: "Discover suitable farm machinery near your village, compare transparent hourly rental rates and request the equipment you need.",
+        lblWork: "Work",
+        lblPlace: "Village / Area",
+        lblDate: "Rental date",
+        searchBtn: "Find machines →",
+        browseEyebrow: "Browse by activity",
+        browseTitle: "What are you planning to do?",
+        chooseOp: "Choose an operation",
+        invEyebrow: "Live inventory · Hourly rates",
+        invTitle: "Available machinery",
+        allLabel: "All"
+      },
+      te: {
+        langBtn: "English",
+        pilot: "గంటల వారీ వ్యవసాయ యంత్రాల అద్దె",
+        subtitle: "ఒకే వేదిక. రైతులు, యంత్ర యజమానులు మరియు నమ్మకమైన అద్దె సేవలు.",
+        farmerTab: "🌾 రైతు",
+        vendorTab: "🚜 యజమాని",
+        heroEyebrow: "గంటల వారీ వ్యవసాయ యంత్రాలు",
+        heroTitle: "ప్రతి యంత్రాన్ని కొనకుండానే మీ పొలం పనులు పూర్తి చేసుకోండి.",
+        heroDesc: "మీ గ్రామానికి సమీపంలోని వ్యవసాయ యంత్రాలను కనుగొనండి, గంటల వారీ అద్దె ధరలను పోల్చండి మరియు బుక్ చేసుకోండి.",
+        lblWork: "పని",
+        lblPlace: "గ్రామం / ప్రాంతం",
+        lblDate: "అద్దె తేదీ",
+        searchBtn: "వెతకండి →",
+        browseEyebrow: "పని ఆధారంగా వెతకండి",
+        browseTitle: "ఏ పని చేయాలనుకుంటున్నారు?",
+        chooseOp: "ఒక పనిని ఎంచుకోండి",
+        invEyebrow: "అందుబాటులో ఉన్న యంత్రాలు",
+        invTitle: "అందుబాటులో ఉన్న యంత్రాలు",
+        allLabel: "అన్నీ"
+      }
+    };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function toast(msg) {
+      const root = document.getElementById("toastRoot");
+      root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3400);
+    }
+
+    function closeModal() {
+      if (window._telemetryTimer) {
+        clearInterval(window._telemetryTimer);
+        window._telemetryTimer = null;
+      }
+      document.getElementById("modalRoot").innerHTML = "";
+    }
+
+    function getEmojiForType(type) {
+      const op = APP_CONFIG.operations.find((o) => o.id === type);
+      return op ? op.emoji : "🚜";
+    }
+
+    function renderOperationControls() {
+      const opSelect = document.getElementById("operation");
+      const catBar = document.getElementById("categories");
+      const prevVal = opSelect.value || activeCategory || "All";
+
+      opSelect.innerHTML = `<option value="All">${lang === "te" ? "అన్ని యంత్రాలు" : "All machines"}</option>` +
+        APP_CONFIG.operations.map((o) => `<option value="${esc(o.id)}">${esc(lang === "te" ? o.labelTe : o.labelEn)}</option>`).join("");
+      opSelect.value = prevVal;
+
+      catBar.innerHTML = `<button class="cat ${activeCategory === "All" ? "active" : ""}" data-cat="All">🌱 ${i18n[lang].allLabel}</button>` +
+        APP_CONFIG.operations.map((o) =>
+          `<button class="cat ${activeCategory === o.id ? "active" : ""}" data-cat="${esc(o.id)}">${esc(o.emoji)} ${esc(lang === "te" ? o.labelTe : o.labelEn)}</button>`
+        ).join("");
+
+      catBar.querySelectorAll(".cat").forEach((btn) => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          catBar.querySelectorAll(".cat").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          opSelect.value = activeCategory;
+          filterAndRenderMachines();
+        };
+      });
+    }
+
+    function renderSkeletons() {
+      const grid = document.getElementById("machineGrid");
+      grid.innerHTML = Array(3).fill(0).map(() => `
+        <div class="skeleton-card">
+          <div class="skel-box" style="height:132px;"></div>
+          <div style="padding:16px;">
+            <div class="skel-box" style="height:16px;width:68%;border-radius:6px;margin-bottom:8px;"></div>
+            <div class="skel-box" style="height:12px;width:45%;border-radius:6px;margin-bottom:14px;"></div>
+            <div class="skel-box" style="height:22px;width:50%;border-radius:8px;"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "en" ? "te" : "en";
+      const t = i18n[lang];
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("t-pilot").textContent = t.pilot;
+      document.getElementById("t-subtitle").textContent = t.subtitle;
+      document.getElementById("btnRoleFarmer").textContent = t.farmerTab;
+      document.getElementById("btnRoleVendor").textContent = t.vendorTab;
+      document.getElementById("t-heroEyebrow").textContent = t.heroEyebrow;
+      document.getElementById("t-heroTitle").textContent = t.heroTitle;
+      document.getElementById("t-heroDesc").textContent = t.heroDesc;
+      document.getElementById("t-lblWork").textContent = t.lblWork;
+      document.getElementById("t-lblPlace").textContent = t.lblPlace;
+      document.getElementById("t-lblDate").textContent = t.lblDate;
+      document.getElementById("searchBtn").textContent = t.searchBtn;
+      document.getElementById("t-browseEyebrow").textContent = t.browseEyebrow;
+      document.getElementById("t-browseTitle").textContent = t.browseTitle;
+      document.getElementById("t-chooseOp").textContent = t.chooseOp;
+      document.getElementById("t-invEyebrow").textContent = t.invEyebrow;
+      document.getElementById("t-invTitle").textContent = t.invTitle;
+      renderOperationControls();
+    };
+
+    function setMobileNavActive(id) {
+      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+    }
+
+    function setRoleView(role) {
+      document.getElementById("farmerView").classList.toggle("hidden", role !== "farmer");
+      document.getElementById("vendorView").classList.toggle("hidden", role !== "vendor");
+      document.getElementById("roleSwitch").dataset.active = role;
+      document.querySelectorAll(".role-switch button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.role === role);
+      });
+      setMobileNavActive(role === "vendor" ? "mobVendor" : "mobExplore");
+      if (role === "vendor" && currentUser && currentProfile?.role === "vendor") {
+        loadVendorWorkspace();
+      }
+    }
+
+    document.getElementById("btnRoleFarmer").onclick = () => setRoleView("farmer");
+    document.getElementById("btnRoleVendor").onclick = () => {
+      if (!currentUser) {
+        toast("Sign in or register as a Vendor to open the Vendor workspace.");
+        openAuthModal("register", "vendor");
+        return;
+      }
+      if (currentProfile?.role !== "vendor") {
+        toast("Signed in as Farmer. Sign out in Account to switch to a Vendor account.");
+        return;
+      }
+      setRoleView("vendor");
+    };
+
+    function openAccountSheet() {
+      if (!currentUser) {
+        openAuthModal("login", "farmer");
+        return;
+      }
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">Account & App</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(currentProfile?.name || currentUser.email)}</h2>
+            <p class="subtle">${esc(currentUser.email)} · <b>${esc((currentProfile?.role || "farmer").toUpperCase())}</b></p>
+            <div class="modalgrid">
+              <div class="modalbox"><small>Village / Area</small><b>${esc(currentProfile?.village || "Not set")}</b></div>
+              <div class="modalbox"><small>Phone</small><b>${esc(currentProfile?.phone || "Not set")}</b></div>
+            </div>
+            <div class="modal-actions" style="flex-direction: column;">
+              ${!isStandalone ? `<button class="secondary" id="sheetInstallBtn">📲 Install HALA-MITRA App</button>` : ""}
+              <button class="primary dark" style="background:#b91c1c;" id="sheetSignOutBtn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      const sInst = document.getElementById("sheetInstallBtn");
+      if (sInst) sInst.onclick = () => { closeModal(); triggerAppInstall(); };
+      document.getElementById("sheetSignOutBtn").onclick = async () => {
+        closeModal();
+        await signOut(auth);
+        toast("Signed out.");
+      };
+    }
+
+    document.getElementById("userAvatar").onclick = openAccountSheet;
+
+    document.getElementById("mobExplore").onclick = () => {
+      setRoleView("farmer");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.getElementById("mobBookings").onclick = () => {
+      if (!currentUser) {
+        openAuthModal("login", "farmer");
+        return;
+      }
+      if (currentProfile?.role === "vendor") {
+        setRoleView("vendor");
+      } else {
+        setRoleView("farmer");
+        setMobileNavActive("mobBookings");
+        document.getElementById("farmerBookingsSection").scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    document.getElementById("mobVendor").onclick = () => document.getElementById("btnRoleVendor").click();
+    document.getElementById("mobAccount").onclick = openAccountSheet;
+
+    function openAuthModal(defaultTab = "login", defaultRole = "farmer") {
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">HALA-MITRA Account</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <div class="role-switch" id="modalAuthSwitch" data-active="${defaultTab === "register" ? "vendor" : "farmer"}" style="margin: 14px 0 18px; width: 100%;">
+              <div class="role-glider"></div>
+              <button type="button" id="mTabLogin" class="${defaultTab === "login" ? "active" : ""}">Sign In</button>
+              <button type="button" id="mTabRegister" class="${defaultTab === "register" ? "active" : ""}">Create Account</button>
+            </div>
+
+            <form id="mLoginForm" class="${defaultTab === "login" ? "" : "hidden"}">
+              <div class="form-group">
+                <label>Email</label>
+                <input id="mLoginEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input id="mLoginPass" type="password" autocomplete="current-password" required placeholder="••••••••" />
+              </div>
+              <div class="modal-actions">
+                <button type="submit" class="primary dark">Sign In</button>
+              </div>
+            </form>
+
+            <form id="mRegForm" class="${defaultTab === "register" ? "" : "hidden"}">
+              <div class="form-group">
+                <label>I am registering as</label>
+                <select id="mRegRole">
+                  <option value="farmer" ${defaultRole === "farmer" ? "selected" : ""}>🌾 Farmer (Rent Machinery)</option>
+                  <option value="vendor" ${defaultRole === "vendor" ? "selected" : ""}>🚜 Vendor / CHC (List Machinery)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Full Name / Rental Centre Name</label>
+                <input id="mRegName" required placeholder="Enter full name or centre name" />
+              </div>
+              <div class="modalgrid" style="margin: 0;">
+                <div class="form-group">
+                  <label>Phone Number</label>
+                  <input id="mRegPhone" type="tel" autocomplete="tel" required placeholder="Enter phone number" />
+                </div>
+                <div class="form-group">
+                  <label>Village / Mandal</label>
+                  <input id="mRegVillage" required placeholder="Enter village" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input id="mRegEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Password (min 6 characters)</label>
+                <input id="mRegPass" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••" />
+              </div>
+              <div class="modal-actions">
+                <button type="submit" class="primary dark">Create Account</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+
+      const sw = document.getElementById("modalAuthSwitch");
+      const tLogin = document.getElementById("mTabLogin");
+      const tReg = document.getElementById("mTabRegister");
+      const fLogin = document.getElementById("mLoginForm");
+      const fReg = document.getElementById("mRegForm");
+
+      tLogin.onclick = () => {
+        sw.dataset.active = "farmer";
+        tLogin.classList.add("active"); tReg.classList.remove("active");
+        fLogin.classList.remove("hidden"); fReg.classList.add("hidden");
+      };
+      tReg.onclick = () => {
+        sw.dataset.active = "vendor";
+        tReg.classList.add("active"); tLogin.classList.remove("active");
+        fReg.classList.remove("hidden"); fLogin.classList.add("hidden");
+      };
+
+      fLogin.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await signInWithEmailAndPassword(
+            auth,
+            document.getElementById("mLoginEmail").value.trim(),
+            document.getElementById("mLoginPass").value
+          );
+          closeModal();
+          toast("Signed in successfully!");
+        } catch (err) {
+          toast("Sign in failed: " + err.message);
+        }
+      };
+
+      fReg.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const email = document.getElementById("mRegEmail").value.trim();
+          const pass = document.getElementById("mRegPass").value;
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            name: document.getElementById("mRegName").value.trim(),
+            phone: document.getElementById("mRegPhone").value.trim(),
+            village: document.getElementById("mRegVillage").value.trim(),
+            role: document.getElementById("mRegRole").value,
+            email,
+            favourites: [],
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          toast("Account created!");
+        } catch (err) {
+          toast("Registration failed: " + err.message);
+        }
+      };
+    }
+
+    document.getElementById("authBtn").onclick = async () => {
+      if (currentUser) {
+        await signOut(auth);
+        toast("Signed out.");
+      } else {
+        openAuthModal("login");
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const authBtn = document.getElementById("authBtn");
+      const avatar = document.getElementById("userAvatar");
+
+      if (!user) {
+        currentProfile = null;
+        authBtn.textContent = "Sign in";
+        authBtn.classList.add("green");
+        avatar.textContent = "HM";
+        document.getElementById("farmerBookingsSection").classList.add("hidden");
+        setRoleView("farmer");
+        await loadAllMachines();
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        currentProfile = snap.exists() ? snap.data() : { name: user.email, role: "farmer", village: "", phone: "", favourites: [] };
+        authBtn.textContent = "Sign out";
+        authBtn.classList.remove("green");
+        avatar.textContent = (currentProfile.name || "U").slice(0, 2).toUpperCase();
+        avatar.title = `${currentProfile.name} (${currentProfile.role})`;
+
+        await loadAllMachines();
+
+        if (currentProfile.role === "vendor") {
+          document.getElementById("vendorGreeting").textContent = `Good day, ${currentProfile.name}`;
+          setRoleView("vendor");
+        } else {
+          setRoleView("farmer");
+          loadFarmerBookings();
+        }
+      } catch (err) {
+        toast("Profile load error: " + err.message);
+      }
+    });
+
+    async function loadAllMachines() {
+      renderSkeletons();
+      try {
+        const q = query(collection(db, "machines"), where("status", "==", "APPROVED"));
+        const snap = await getDocs(q);
+        const liveMachines = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          liveMachines.push({
+            id: docSnap.id,
+            vendorId: d.vendorId,
+            vendorName: d.vendorName || "Vendor",
+            name: d.name,
+            type: d.type || d.category || "Ploughing",
+            emoji: d.emoji || getEmojiForType(d.type || d.category),
+            hp: d.hp || `${d.horsepower || ""} HP`,
+            condition: d.condition || "Ready",
+            centre: d.centre || d.vendorName || "Rental Centre",
+            place: d.place || d.location || "",
+            price: Number(d.price || d.hourlyRate || 0),
+            unit: "hour",
+            desc: d.desc || "Available for hourly agricultural rental."
+          });
+        });
+        allMachines = liveMachines;
+        filterAndRenderMachines();
+      } catch (err) {
+        console.error(err);
+        allMachines = [];
+        filterAndRenderMachines();
+      }
+    }
+
+    function renderMachines(list) {
+      const grid = document.getElementById("machineGrid");
+      grid.innerHTML = "";
+      document.getElementById("resultCount").textContent = `${list.length} machine${list.length === 1 ? "" : "s"} available`;
+
+      if (!list.length) {
+        const isFiltered = activeCategory !== "All" || document.getElementById("place").value.trim() !== "";
+        grid.innerHTML = isFiltered
+          ? `<div class="empty" style="grid-column:1/-1"><h3>No matching machines</h3><p>Try clearing your search filters or checking another village.</p></div>`
+          : `<div class="empty" style="grid-column:1/-1"><h3>No machinery listed yet</h3><p>Vendors can register and publish agricultural equipment to appear here.</p></div>`;
+        return;
+      }
+
+      const favs = currentProfile?.favourites || [];
+
+      list.forEach((m, idx) => {
+        const isFav = favs.includes(m.id);
+        const card = document.createElement("article");
+        card.className = "card";
+        card.style.animationDelay = `${Math.min(idx * 55, 350)}ms`;
+        card.innerHTML = `
+          <div class="machine-visual">
+            <span class="badge"><span class="live-dot"></span> Live</span>
+            <button class="heart ${isFav ? "saved" : ""}" data-fav="${m.id}" aria-label="Save">${isFav ? "♥" : "♡"}</button>
+            <span class="machine-emoji">${esc(m.emoji)}</span>
+          </div>
+          <div class="cardbody">
+            <div class="cardtop">
+              <div>
+                <h3>${esc(m.name)}</h3>
+                <div class="subtle">${esc(m.centre)}</div>
+              </div>
+              <div class="pill-tag">${esc(m.type)}</div>
+            </div>
+            <div class="location">📍 ${esc(m.place)}</div>
+            <div class="tags">
+              ${m.hp ? `<span class="tag">${esc(m.hp)}</span>` : ""}
+              <span class="tag">${esc(m.condition)}</span>
+            </div>
+            <div class="cardfoot">
+              <div class="price">${esc(currencySymbol)}${m.price.toLocaleString("en-IN")} <small>/ ${esc(m.unit)}</small></div>
+              <button class="book-pill" data-open="${m.id}">Book →</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        card.querySelector(`[data-open="${m.id}"]`).onclick = () => openMachineModal(m);
+        card.querySelector(`[data-fav="${m.id}"]`).onclick = () => toggleFavourite(m.id);
+      });
+    }
+
+    async function toggleFavourite(machineId) {
+      if (!currentUser) {
+        toast("Sign in to save favourite machines.");
+        openAuthModal("login");
+        return;
+      }
+      const favs = new Set(currentProfile.favourites || []);
+      if (favs.has(machineId)) {
+        favs.delete(machineId);
+        toast("Removed from favourites.");
+      } else {
+        favs.add(machineId);
+        toast("Saved to favourites!");
+      }
+      currentProfile.favourites = Array.from(favs);
+      await updateDoc(doc(db, "users", currentUser.uid), { favourites: currentProfile.favourites });
+      filterAndRenderMachines();
+    }
+
+    function filterAndRenderMachines() {
+      const op = document.getElementById("operation").value;
+      const placeQ = document.getElementById("place").value.trim().toLowerCase();
+      const filtered = allMachines.filter((m) => {
+        const matchOp = op === "All" || m.type === op;
+        const matchPlace = !placeQ || m.place.toLowerCase().includes(placeQ) || m.centre.toLowerCase().includes(placeQ);
+        return matchOp && matchPlace;
+      });
+      renderMachines(filtered);
+    }
+
+    document.getElementById("searchBtn").onclick = filterAndRenderMachines;
+    document.getElementById("resetBtn").onclick = () => {
+      document.getElementById("operation").value = "All";
+      document.getElementById("place").value = "";
+      activeCategory = "All";
+      renderOperationControls();
+      filterAndRenderMachines();
+    };
+
+    function openMachineModal(m) {
+      const defaultDate = document.getElementById("date").value || new Date().toISOString().slice(0, 10);
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">${esc(m.type)} · Hourly Rental</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>${esc(m.emoji)} ${esc(m.name)}</h2>
+            <p class="subtle">${esc(m.desc)}</p>
+
+            <div class="modalgrid">
+              <div class="modalbox"><small>Hourly Rate</small><b>${esc(currencySymbol)}${m.price.toLocaleString("en-IN")} / hour</b></div>
+              <div class="modalbox"><small>Location</small><b>${esc(m.place)}</b></div>
+              <div class="modalbox"><small>Specification</small><b>${esc(m.hp || "Standard")}</b></div>
+              <div class="modalbox"><small>Centre</small><b>${esc(m.centre)}</b></div>
+            </div>
+
+            <div class="modalgrid" style="margin-top: 10px;">
+              <div class="form-group" style="margin:0;">
+                <label>Rental Date</label>
+                <input type="date" id="bookDate" value="${defaultDate}" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Hours Needed</label>
+                <input type="number" id="bookHours" inputmode="numeric" min="${minHours}" max="${maxHours}" value="${defaultHours}" />
+              </div>
+            </div>
+
+            <div class="notice">
+              Estimated Total: <strong id="bookTotal">${esc(currencySymbol)}${(m.price * defaultHours).toLocaleString("en-IN")}</strong>
+              (${defaultHours} hrs × ${esc(currencySymbol)}${m.price.toLocaleString("en-IN")}/hr).
+            </div>
+
+            <div class="modal-actions">
+              <button class="secondary" id="cancelModalBtn">Back</button>
+              <button class="primary dark" id="confirmBookBtn">Request booking</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("cancelModalBtn").onclick = closeModal;
+
+      const hoursInput = document.getElementById("bookHours");
+      const totalEl = document.getElementById("bookTotal");
+      hoursInput.oninput = () => {
+        const hrs = Math.max(minHours, Math.min(maxHours, Number(hoursInput.value) || minHours));
+        totalEl.textContent = `${currencySymbol}${(hrs * m.price).toLocaleString("en-IN")}`;
+      };
+
+      document.getElementById("confirmBookBtn").onclick = async () => {
+        if (!navigator.onLine) return toast("You are offline. Reconnect to send a booking request.");
+        if (!currentUser) {
+          closeModal();
+          toast("Please sign in as a Farmer to request a booking.");
+          openAuthModal("login", "farmer");
+          return;
+        }
+        if (currentProfile?.role === "vendor") {
+          toast("Switch to a Farmer account to rent machinery.");
+          return;
+        }
+
+        const date = document.getElementById("bookDate").value;
+        const hours = Math.max(minHours, Math.min(maxHours, Number(hoursInput.value) || minHours));
+        if (!date) return toast("Please choose a rental date.");
+
+        try {
+          await addDoc(collection(db, "bookings"), {
+            machineId: m.id,
+            machineName: m.name,
+            vendorId: m.vendorId,
+            vendorName: m.centre,
+            farmerId: currentUser.uid,
+            farmerName: currentProfile.name || currentUser.email,
+            farmerPhone: currentProfile.phone || "",
+            date,
+            hours,
+            hourlyRate: m.price,
+            totalAmount: hours * m.price,
+            status: "REQUESTED",
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          toast("Booking request sent! Track status below.");
+          loadFarmerBookings();
+        } catch (err) {
+          toast("Booking error: " + err.message);
+        }
+      };
+    }
+
+    async function loadFarmerBookings() {
+      if (!currentUser) return;
+      const section = document.getElementById("farmerBookingsSection");
+      const tbody = document.getElementById("farmerBookingsBody");
+      section.classList.remove("hidden");
+
+      try {
+        const q = query(collection(db, "bookings"), where("farmerId", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        document.getElementById("farmerBookingCount").textContent = `${snap.size} booking${snap.size === 1 ? "" : "s"}`;
+
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-row subtle">No rental requests yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const b = docSnap.data();
+          const stClass = b.status === "CONFIRMED" || b.status === "COMPLETED" ? "" : (b.status === "REJECTED" || b.status === "CANCELLED") ? "off" : "pending";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td data-label="Machine"><b>${esc(b.machineName)}</b></td>
+            <td data-label="Vendor">${esc(b.vendorName || "Rental Centre")}</td>
+            <td data-label="Schedule">${esc(b.date)} · <b>${b.hours} hrs</b></td>
+            <td data-label="Total"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
+            <td data-label="Status"><span class="status ${stClass}">${esc(b.status)}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-row subtle">Error: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    /* ============================================================
+       VENDOR LIVE DEVICE TELEMETRY MONITOR (RTC, DHT22, GPS, VIB, MPU6050)
+       ============================================================ */
+    function generateSimulatedTelemetry(activeWork = false) {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const dateStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      // DHT22
+      const temp = (activeWork ? 31.2 + Math.random() * 4.5 : 27.5 + Math.random() * 2.2).toFixed(1);
+      const humidity = (activeWork ? 54.0 + Math.random() * 8.0 : 60.0 + Math.random() * 6.5).toFixed(1);
+
+      // GPS Location (Andhra Pradesh pilot coordinates with realistic jitter)
+      const drift = activeWork ? 0.00035 : 0.00003;
+      const lat = (16.326451 + (Math.random() - 0.5) * drift).toFixed(6);
+      const lng = (80.961234 + (Math.random() - 0.5) * drift).toFixed(6);
+      const satellites = Math.floor(7 + Math.random() * 5);
+      const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+      // Vibration
+      const hasVibration = activeWork ? Math.random() > 0.15 : false;
+      const vibrationText = hasVibration ? "VIBRATION DETECTED" : "NO VIBRATION";
+
+      // MPU6050 Accelerometer (m/s^2) & Gyroscope (deg/s)
+      const ax = (activeWork ? (Math.random() - 0.5) * 3.4 : 0.12 + (Math.random() - 0.5) * 0.08).toFixed(2);
+      const ay = (activeWork ? (Math.random() - 0.5) * 2.8 : -0.05 + (Math.random() - 0.5) * 0.08).toFixed(2);
+      const az = (activeWork ? 9.79 + (Math.random() - 0.5) * 1.6 : 9.79 + (Math.random() - 0.5) * 0.06).toFixed(2);
+
+      const gx = (activeWork ? (Math.random() - 0.5) * 18.0 : 0.45 + (Math.random() - 0.5) * 0.3).toFixed(2);
+      const gy = (activeWork ? (Math.random() - 0.5) * 14.0 : -0.12 + (Math.random() - 0.5) * 0.3).toFixed(2);
+      const gz = (activeWork ? (Math.random() - 0.5) * 22.0 : 0.03 + (Math.random() - 0.5) * 0.2).toFixed(2);
+      const motionText = activeWork ? "ACTIVE MOTION" : "STABLE";
+
+      const rawPacket = [
+        "========== SENSOR DATA ==========",
+        "",
+        "--- RTC DATE & TIME ---",
+        `Date: ${dateStr}`,
+        `Time: ${timeStr}`,
+        "",
+        "--- DHT22 ---",
+        `Temperature: ${temp} C`,
+        `Humidity: ${humidity} %`,
+        "",
+        "--- GPS LOCATION ---",
+        `Latitude: ${lat}`,
+        `Longitude: ${lng}`,
+        `Satellites: ${satellites}`,
+        "GOOGLE MAPS LOCATION:",
+        mapsUrl,
+        "",
+        "--- VIBRATION ---",
+        vibrationText,
+        "",
+        "--- MPU6050 ---",
+        "ACCELEROMETER (m/s^2)",
+        `AX: ${ax} AY: ${ay} AZ: ${az}`,
+        "GYROSCOPE (deg/s)",
+        `GX: ${gx} GY: ${gy} GZ: ${gz}`,
+        `Motion: ${motionText}`,
+        "================================="
+      ].join("\n");
+
+      return {
+        dateStr, timeStr, temp, humidity,
+        lat, lng, satellites, mapsUrl,
+        hasVibration, vibrationText,
+        ax, ay, az, gx, gy, gz, motionText,
+        rawPacket
+      };
+    }
+
+    function openTelemetryModal(booking) {
+      closeModal();
+      let isWorkMode = false;
+      let isPaused = false;
+      const deviceId = `HM-NODE-${String(booking.machineId || "001").slice(0, 6).toUpperCase()}`;
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal wide">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">Onboard Device Telemetry · ${esc(deviceId)}</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>📡 ${esc(booking.machineName)}</h2>
+            <p class="subtle">
+              Booked by <b>${esc(booking.farmerName)}</b> (${esc(booking.farmerPhone || "N/A")}) · ${esc(booking.date)} (${booking.hours} hrs)
+            </p>
+
+            <div class="iot-header-bar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="live-dot"></span>
+                <strong style="font-size:12.5px; color:var(--green-900);">Simulated Sensor Feed (2.5s)</strong>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="action" id="iotModeBtn" style="margin:0;">Mode: Idle (Stable)</button>
+                <button type="button" class="action" id="iotPauseBtn" style="margin:0;">Pause</button>
+              </div>
+            </div>
+
+            <div class="iot-grid">
+              <div class="iot-card">
+                <div class="iot-card-title"><span>🕒 RTC Date & Time</span><span>DS3231</span></div>
+                <div class="iot-vals two">
+                  <div class="iot-metric"><small>DATE</small><strong id="iot-date">--/--/----</strong></div>
+                  <div class="iot-metric"><small>TIME</small><strong id="iot-time">--:--:--</strong></div>
+                </div>
+              </div>
+
+              <div class="iot-card">
+                <div class="iot-card-title"><span>🌡️ Environment</span><span>DHT22</span></div>
+                <div class="iot-vals two">
+                  <div class="iot-metric"><small>TEMPERATURE</small><strong id="iot-temp">-- °C</strong></div>
+                  <div class="iot-metric"><small>HUMIDITY</small><strong id="iot-hum">-- %</strong></div>
+                </div>
+              </div>
+
+              <div class="iot-card">
+                <div class="iot-card-title"><span>📳 Vibration Sensor</span><span id="iot-vib-badge" class="iot-pill-ok">NO VIBRATION</span></div>
+                <div class="iot-metric"><small>STATUS</small><strong id="iot-vib-text">NO VIBRATION</strong></div>
+              </div>
+
+              <div class="iot-card">
+                <div class="iot-card-title"><span>🛰️ GPS Location</span><span id="iot-sat">Sats: --</span></div>
+                <div class="iot-vals two">
+                  <div class="iot-metric"><small>LATITUDE</small><strong id="iot-lat">--</strong></div>
+                  <div class="iot-metric"><small>LONGITUDE</small><strong id="iot-lng">--</strong></div>
+                </div>
+                <a id="iot-maps-link" class="maps-btn" href="https://www.google.com/maps?q=16.326451,80.961234" target="_blank" rel="noopener noreferrer">
+                  📍 Open Google Maps Location ↗
+                </a>
+              </div>
+
+              <div class="iot-card full">
+                <div class="iot-card-title"><span>🧭 Inertial Motion Unit</span><span id="iot-motion-badge" class="iot-pill-ok">STABLE</span></div>
+                <div class="iot-vals" style="margin-bottom:8px;">
+                  <div class="iot-metric"><small>ACCEL AX (m/s²)</small><strong id="iot-ax">0.00</strong></div>
+                  <div class="iot-metric"><small>ACCEL AY (m/s²)</small><strong id="iot-ay">0.00</strong></div>
+                  <div class="iot-metric"><small>ACCEL AZ (m/s²)</small><strong id="iot-az">0.00</strong></div>
+                </div>
+                <div class="iot-vals">
+                  <div class="iot-metric"><small>GYRO GX (deg/s)</small><strong id="iot-gx">0.00</strong></div>
+                  <div class="iot-metric"><small>GYRO GY (deg/s)</small><strong id="iot-gy">0.00</strong></div>
+                  <div class="iot-metric"><small>GYRO GZ (deg/s)</small><strong id="iot-gz">0.00</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="iot-card-title" style="margin-top:8px;">
+              <span>📟 Serial Telemetry Frame</span>
+              <span>Simulated Preview</span>
+            </div>
+            <pre class="serial-box" id="iot-serial"></pre>
+
+            <div class="modal-actions">
+              <button type="button" class="primary dark" id="doneTelemetryBtn">Close Monitor</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("doneTelemetryBtn").onclick = closeModal;
+
+      function renderTick() {
+        if (isPaused) return;
+        const d = generateSimulatedTelemetry(isWorkMode);
+        document.getElementById("iot-date").textContent = d.dateStr;
+        document.getElementById("iot-time").textContent = d.timeStr;
+        document.getElementById("iot-temp").textContent = `${d.temp} °C`;
+        document.getElementById("iot-hum").textContent = `${d.humidity} %`;
+        document.getElementById("iot-lat").textContent = d.lat;
+        document.getElementById("iot-lng").textContent = d.lng;
+        document.getElementById("iot-sat").textContent = `Satellites: ${d.satellites}`;
+        document.getElementById("iot-maps-link").href = d.mapsUrl;
+
+        const vibBadge = document.getElementById("iot-vib-badge");
+        vibBadge.textContent = d.vibrationText;
+        vibBadge.className = d.hasVibration ? "iot-pill-warn" : "iot-pill-ok";
+        document.getElementById("iot-vib-text").textContent = d.vibrationText;
+
+        const motionBadge = document.getElementById("iot-motion-badge");
+        motionBadge.textContent = d.motionText;
+        motionBadge.className = isWorkMode ? "iot-pill-warn" : "iot-pill-ok";
+
+        document.getElementById("iot-ax").textContent = d.ax;
+        document.getElementById("iot-ay").textContent = d.ay;
+        document.getElementById("iot-az").textContent = d.az;
+        document.getElementById("iot-gx").textContent = d.gx;
+        document.getElementById("iot-gy").textContent = d.gy;
+        document.getElementById("iot-gz").textContent = d.gz;
+        document.getElementById("iot-serial").textContent = d.rawPacket;
+      }
+
+      document.getElementById("iotModeBtn").onclick = (e) => {
+        isWorkMode = !isWorkMode;
+        e.target.textContent = isWorkMode ? "Mode: Field Work" : "Mode: Idle (Stable)";
+        renderTick();
+      };
+
+      document.getElementById("iotPauseBtn").onclick = (e) => {
+        isPaused = !isPaused;
+        e.target.textContent = isPaused ? "Resume" : "Pause";
+      };
+
+      renderTick();
+      window._telemetryTimer = setInterval(renderTick, 2500);
+    }
+
+    document.getElementById("openAddMachineBtn").onclick = () => {
+      if (!currentUser || currentProfile?.role !== "vendor") {
+        toast("Please sign in with a Vendor account first.");
+        openAuthModal("register", "vendor");
+        return;
+      }
+
+      const opOptions = APP_CONFIG.operations
+        .map((o) => `<option value="${esc(o.id)}">${esc(o.emoji)} ${esc(o.labelEn)}</option>`)
+        .join("");
+
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modalback" id="modalBackdrop">
+          <div class="modal">
+            <div class="sheet-handle"></div>
+            <div class="modalhead">
+              <span class="eyebrow">Fleet Inventory</span>
+              <button class="close" id="closeModalBtn">×</button>
+            </div>
+            <h2>Add Agricultural Machine</h2>
+            <form id="addMachineForm">
+              <div class="form-group">
+                <label>Machine Name / Model</label>
+                <input id="amName" required placeholder="Enter machine name or model" />
+              </div>
+              <div class="modalgrid" style="margin:0;">
+                <div class="form-group">
+                  <label>Operation Category</label>
+                  <select id="amType">${opOptions}</select>
+                </div>
+                <div class="form-group">
+                  <label>Power / Capacity</label>
+                  <input id="amHp" required placeholder="e.g. 50 HP or 6 ft" />
+                </div>
+              </div>
+              <div class="modalgrid" style="margin:0;">
+                <div class="form-group">
+                  <label>Hourly Rate (${esc(currencySymbol)} / hour)</label>
+                  <input id="amPrice" type="number" inputmode="numeric" min="${minHourlyRate}" required placeholder="Enter hourly rate" />
+                </div>
+                <div class="form-group">
+                  <label>Centre / Village Location</label>
+                  <input id="amPlace" required value="${esc(currentProfile.village || "")}" placeholder="Enter village or centre" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description & Terms</label>
+                <textarea id="amDesc" rows="2" placeholder="Operator details, fuel policy, attachments..."></textarea>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="secondary" id="cancelModalBtn">Cancel</button>
+                <button type="submit" class="primary dark">Publish Machine</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("cancelModalBtn").onclick = closeModal;
+
+      document.getElementById("addMachineForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!navigator.onLine) return toast("You are offline. Reconnect to publish.");
+        const type = document.getElementById("amType").value;
+        try {
+          await addDoc(collection(db, "machines"), {
+            vendorId: currentUser.uid,
+            vendorName: currentProfile.name,
+            centre: currentProfile.name,
+            name: document.getElementById("amName").value.trim(),
+            type,
+            emoji: getEmojiForType(type),
+            hp: document.getElementById("amHp").value.trim(),
+            price: Number(document.getElementById("amPrice").value),
+            place: document.getElementById("amPlace").value.trim(),
+            desc: document.getElementById("amDesc").value.trim() || "Available for hourly farm rental.",
+            condition: "Ready",
+            status: "APPROVED",
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          toast("Machine published to the marketplace!");
+          await loadAllMachines();
+          await loadVendorWorkspace();
+        } catch (err) {
+          toast("Failed to add machine: " + err.message);
+        }
+      };
+    };
+
+    async function loadVendorWorkspace() {
+      if (!currentUser) return;
+      const mBody = document.getElementById("vendorMachinesBody");
+      const bBody = document.getElementById("vendorBookingsBody");
+      const telSection = document.getElementById("vendorTelemetrySection");
+      const telGrid = document.getElementById("vendorBookedDevicesGrid");
+
+      try {
+        const mq = query(collection(db, "machines"), where("vendorId", "==", currentUser.uid));
+        const mSnap = await getDocs(mq);
+        let activeCount = 0;
+
+        mBody.innerHTML = "";
+        if (mSnap.empty) {
+          mBody.innerHTML = `<tr><td colspan="6" class="empty-row subtle">No machines listed yet. Click "＋ Add machine" to publish your first listing.</td></tr>`;
+        } else {
+          mSnap.forEach((docSnap) => {
+            const m = docSnap.data();
+            const id = docSnap.id;
+            const isLive = m.status === "APPROVED";
+            if (isLive) activeCount++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td data-label="Machine"><b>${esc(m.emoji || "🚜")} ${esc(m.name)}</b></td>
+              <td data-label="Spec">${esc(m.type)} · ${esc(m.hp)}</td>
+              <td data-label="Location">${esc(m.place)}</td>
+              <td data-label="Rate"><b>${esc(currencySymbol)}${Number(m.price).toLocaleString("en-IN")} / hr</b></td>
+              <td data-label="Status"><span class="status ${isLive ? "" : "pending"}">${isLive ? "Available" : "Paused"}</span></td>
+              <td data-label="Manage">
+                <div>
+                  <button class="action" data-toggle="${id}">${isLive ? "Pause" : "Activate"}</button>
+                  <button class="action danger" data-del="${id}">Delete</button>
+                </div>
+              </td>
+            `;
+            mBody.appendChild(tr);
+
+            tr.querySelector(`[data-toggle="${id}"]`).onclick = async () => {
+              await updateDoc(doc(db, "machines", id), { status: isLive ? "PAUSED" : "APPROVED" });
+              toast(isLive ? "Machine paused." : "Machine is now live!");
+              await loadAllMachines();
+              await loadVendorWorkspace();
+            };
+
+            tr.querySelector(`[data-del="${id}"]`).onclick = async () => {
+              await deleteDoc(doc(db, "machines", id));
+              toast("Machine deleted.");
+              await loadAllMachines();
+              await loadVendorWorkspace();
+            };
+          });
+        }
+
+        const bq = query(collection(db, "bookings"), where("vendorId", "==", currentUser.uid));
+        const bSnap = await getDocs(bq);
+        let pendingCount = 0;
+        let confirmedCount = 0;
+        let revenue = 0;
+        const confirmedBookings = [];
+
+        bBody.innerHTML = "";
+        if (bSnap.empty) {
+          bBody.innerHTML = `<tr><td colspan="6" class="empty-row subtle">No incoming booking requests yet.</td></tr>`;
+        } else {
+          bSnap.forEach((docSnap) => {
+            const b = { id: docSnap.id, ...docSnap.data() };
+            if (b.status === "REQUESTED") pendingCount++;
+            if (b.status === "CONFIRMED" || b.status === "COMPLETED") {
+              confirmedCount++;
+              revenue += Number(b.totalAmount || 0);
+              confirmedBookings.push(b);
+            }
+            const stClass = (b.status === "CONFIRMED" || b.status === "COMPLETED") ? "" : (b.status === "REJECTED" || b.status === "CANCELLED") ? "off" : "pending";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td data-label="Farmer"><div><b>${esc(b.farmerName)}</b><br><small class="subtle">📞 ${esc(b.farmerPhone || "N/A")}</small></div></td>
+              <td data-label="Machine">${esc(b.machineName)}</td>
+              <td data-label="Schedule">${esc(b.date)} · <b>${b.hours} hrs</b></td>
+              <td data-label="Total"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
+              <td data-label="Status"><span class="status ${stClass}">${esc(b.status)}</span></td>
+              <td data-label="Action">
+                <div>
+                  ${b.status === "REQUESTED"
+                    ? `<button class="action accept" data-acc="${b.id}">Accept</button><button class="action danger" data-rej="${b.id}">Reject</button>`
+                    : (b.status === "CONFIRMED" || b.status === "COMPLETED")
+                      ? `<button class="action telemetry" data-iot="${b.id}">📡 Monitor</button>`
+                      : `<span class="subtle">Rejected</span>`}
+                </div>
+              </td>
+            `;
+            bBody.appendChild(tr);
+
+            if (b.status === "REQUESTED") {
+              tr.querySelector(`[data-acc="${b.id}"]`).onclick = async () => {
+                await updateDoc(doc(db, "bookings", b.id), { status: "CONFIRMED" });
+                toast("Booking confirmed! Live device monitor unlocked.");
+                loadVendorWorkspace();
+              };
+              tr.querySelector(`[data-rej="${b.id}"]`).onclick = async () => {
+                await updateDoc(doc(db, "bookings", b.id), { status: "REJECTED" });
+                toast("Booking rejected.");
+                loadVendorWorkspace();
+              };
+            } else if (b.status === "CONFIRMED" || b.status === "COMPLETED") {
+              tr.querySelector(`[data-iot="${b.id}"]`).onclick = () => openTelemetryModal(b);
+            }
+          });
+        }
+
+        // Render Active Booked Devices Telemetry Strip
+        if (confirmedBookings.length > 0) {
+          telSection.classList.remove("hidden");
+          telGrid.innerHTML = "";
+          confirmedBookings.forEach((cb) => {
+            const devCode = `HM-NODE-${String(cb.machineId || "001").slice(0, 6).toUpperCase()}`;
+            const card = document.createElement("div");
+            card.className = "iot-booked-card";
+            card.innerHTML = `
+              <div class="iot-booked-top">
+                <div>
+                  <div style="font-weight:800; font-size:16px;">${esc(cb.machineName)}</div>
+                  <div style="font-size:12px; color:#c8d8ce; margin-top:3px;">Farmer: ${esc(cb.farmerName)} · ${esc(cb.date)} (${cb.hours} hrs)</div>
+                </div>
+                <span class="iot-chip"><span class="live-dot"></span> ${esc(devCode)}</span>
+              </div>
+              <button type="button" class="primary" style="width:100%; min-height:42px; font-size:13px;" data-open-iot="${cb.id}">
+                📡 Open Live Sensor Monitor →
+              </button>
+            `;
+            telGrid.appendChild(card);
+            card.querySelector(`[data-open-iot="${cb.id}"]`).onclick = () => openTelemetryModal(cb);
+          });
+        } else {
+          telSection.classList.add("hidden");
+          telGrid.innerHTML = "";
+        }
+
+        document.getElementById("statActive").textContent = String(activeCount);
+        document.getElementById("statPending").textContent = String(pendingCount);
+        document.getElementById("statConfirmed").textContent = String(confirmedCount);
+        document.getElementById("statRevenue").textContent = `${currencySymbol}${revenue.toLocaleString("en-IN")}`;
+      } catch (err) {
+        toast("Workspace error: " + err.message);
+      }
+    }
+
+    document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+    renderOperationControls();
+    loadAllMachines();
+  </script>
+</body>
+</html>

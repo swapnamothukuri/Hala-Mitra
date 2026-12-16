@@ -1,0 +1,19 @@
+{
+  "name": "HALA-MITRA — Farm Machinery Rental",
+  "short_name": "HALA-MITRA",
+  "description": "Hourly agricultural machinery rental marketplace for farmers and vendors.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6ef",
+  "theme_color": "#143d29",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

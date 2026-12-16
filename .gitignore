@@ -1,0 +1,18 @@
+# Local Admin Console & Private Keys (NEVER upload to GitHub)
+admin/
+serviceAccountKey.json
+*firebase-adminsdk*.json
+.env
+.env.*
+*.pem
+*.key
+
+# Internal specification drafts
+docs/
+
+# Python & Editor Artifacts
+__pycache__/
+*.py[cod]
+.vscode/
+.DS_Store
+Thumbs.db
