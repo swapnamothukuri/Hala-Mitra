@@ -140,6 +140,9 @@
     .status{padding:5px 10px;border-radius:99px;background:#e4f5e7;color:#166534;font-size:10.5px;font-weight:800;display:inline-block;white-space:nowrap}
     .status.pending{background:#fef3c7;color:#92400e}.status.booked{background:#dbeafe;color:#1e40af}.status.off{background:#fee2e2;color:#991b1b}.status.ret-pending{background:#ede9fe;color:#5b21b6}
     .dev-tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:#0f2d1f;color:#c8eb67;font-family:var(--font-mono);font-size:10px;font-weight:700}
+    .slot-badge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:7px;background:#eef5e6;color:var(--green-900);font-family:var(--font-mono);font-size:11px;font-weight:700}
+    .booked-slots-box{background:#f8faf4;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:12px;color:var(--muted)}
+    .booked-chip{display:inline-block;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:99px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;margin:3px 4px 0 0}
 
     .action{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;min-height:36px;font-size:12px;font-weight:700;color:var(--green-900);margin:2px 4px 2px 0}
     .action.accept{background:var(--green-900);color:#fff;border-color:var(--green-900)}
@@ -164,11 +167,11 @@
     .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);color:var(--ink);font-size:14px}
     .form-group input[type="file"]{padding:9px 11px;cursor:pointer}
     .notice{background:#fef9ec;border:1px solid #f5dfa8;border-radius:13px;padding:12px 14px;font-size:12.5px;color:#784f15}
+    .notice.conflict{background:#fef2f2;border-color:#fecaca;color:#991b1b}
     .modal-actions{display:flex;gap:10px;margin-top:18px}
     .modal-actions button{padding:13px;min-height:48px;flex:1;border-radius:12px;font-size:14px}
     .secondary{border:1px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
 
-    /* Machine Reviews */
     .reviews-wrap{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
     .reviews-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .reviews-head h3{margin:0;font-size:15.5px}
@@ -181,7 +184,6 @@
     .star-btn{border:1px solid var(--line);background:var(--surface-soft);border-radius:10px;padding:6px 10px;min-height:36px;font-size:16px;color:#cbd5e1}
     .star-btn.lit{color:#f59e0b;background:#fffbeb;border-color:#fde68a}
 
-    /* Help Center Styles */
     .help-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px}
     .help-tab{border:1px solid var(--line);background:var(--surface-soft);color:var(--muted);border-radius:99px;padding:6px 12px;min-height:34px;font-size:12px;font-weight:700}
     .help-tab.active{background:var(--green-900);border-color:var(--green-900);color:#fff}
@@ -321,7 +323,7 @@
               <tr>
                 <th data-i18n="thMachine">Machine</th>
                 <th data-i18n="thVendor">Vendor</th>
-                <th data-i18n="thDateHours">Date & Hours</th>
+                <th data-i18n="thScheduleSlot">Date & Time Slot</th>
                 <th data-i18n="thTotalEst">Total Estimate</th>
                 <th data-i18n="thStatus">Status</th>
                 <th data-i18n="thAction">Action</th>
@@ -364,7 +366,7 @@
               <tr>
                 <th data-i18n="thFarmer">Farmer</th>
                 <th data-i18n="thMachine">Machine</th>
-                <th data-i18n="thDateHours">Date & Hours</th>
+                <th data-i18n="thScheduleSlot">Date & Time Slot</th>
                 <th data-i18n="thTotal">Total</th>
                 <th data-i18n="thStatus">Status</th>
                 <th data-i18n="thAction">Action</th>
@@ -443,6 +445,7 @@
 
     async function sendFarmerBookingEmail({ toEmail, toName, subject, message, booking }) {
       if (!toEmail || !window.emailjs) return;
+      const dateWithSlot = booking.timeSlot ? `${booking.date} (${booking.timeSlot})` : booking.date;
       try {
         await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.orderTemplateId, {
           to_email: toEmail,
@@ -451,7 +454,7 @@
           message,
           machine_name: booking.machineName,
           vendor_name: booking.vendorName || "Rental Centre",
-          rental_date: booking.date,
+          rental_date: dateWithSlot,
           hours: String(booking.hours),
           total_amount: Number(booking.totalAmount || 0).toLocaleString("en-IN"),
           status: booking.status
@@ -472,7 +475,7 @@
         appId: "1:638083084268:web:e884ddff9eee0663885ac9",
         measurementId: "G-VNQDKL3850"
       },
-      rules: { currencySymbol: "₹", defaultHours: 2, minHours: 1, maxHours: 24, minHourlyRate: 50 },
+      rules: { currencySymbol: "₹", minHourlyRate: 50, dayStartHour: 6, dayEndHour: 21 },
       operations: [
         { id: "Ploughing", emoji: "🚜", labelEn: "Ploughing", labelTe: "దున్నడం" },
         { id: "Rotavation", emoji: "⚙️", labelEn: "Rotavation", labelTe: "రోటవేషన్" },
@@ -486,13 +489,29 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
-    const { currencySymbol, defaultHours, minHours, maxHours, minHourlyRate } = APP_CONFIG.rules;
+    const { currencySymbol, minHourlyRate, dayStartHour, dayEndHour } = APP_CONFIG.rules;
 
     let activeRtdbRef = null;
     function detachTelemetryListener() { if (activeRtdbRef) { off(activeRtdbRef); activeRtdbRef = null; } }
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js?v=22").catch(() => {}); });
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js?v=23").catch(() => {}); });
+    }
+
+    /* TIME SLOT FORMATTER (e.g., 8 -> "08:00 AM") */
+    function formatHour(h) {
+      const hr = Number(h);
+      const period = hr >= 12 ? "PM" : "AM";
+      const h12 = hr % 12 === 0 ? 12 : hr % 12;
+      return `${String(h12).padStart(2, "0")}:00 ${period}`;
+    }
+
+    function buildHourOptions(startH, endH, selectedH) {
+      let html = "";
+      for (let h = startH; h <= endH; h++) {
+        html += `<option value="${h}" ${h === selectedH ? "selected" : ""}>${formatHour(h)}</option>`;
+      }
+      return html;
     }
 
     let lang = localStorage.getItem("hm_lang") === "te" ? "te" : "en";
@@ -517,9 +536,12 @@
         noMachTitle: "No machinery listed yet", noMachDesc: "Vendors can register and publish agricultural equipment to appear here.",
         yourActivity: "Your activity", myRentalRequests: "My Rental Requests", bookingsCount: "bookings", bookingCount: "booking",
         noRequestsYet: "No rental requests yet.",
-        thMachine: "Machine", thVendor: "Vendor", thFarmer: "Farmer", thDateHours: "Date & Hours", thTotalEst: "Total Estimate",
+        thMachine: "Machine", thVendor: "Vendor", thFarmer: "Farmer", thScheduleSlot: "Date & Time Slot", thTotalEst: "Total Estimate",
         thTotal: "Total", thStatus: "Status", thAction: "Action", thSpec: "Operation / Spec", thCentre: "Centre / Village",
         thHourlyRate: "Hourly Rate", thManage: "Manage",
+        fromTimeLbl: "From Time", toTimeLbl: "To Time", bookedSlotsLbl: "Already booked on this date:", allSlotsOpen: "All time slots are available on this date.",
+        slotConflictMsg: "Selected time slot overlaps with an existing booking. Please choose another time.",
+        invalidTimeMsg: "End time must be after start time.",
         vendorWorkspace: "Vendor workspace", vendorWelcome: "Welcome, rental partner", vendorGoodDay: "Good day,",
         vendorSub: "Manage your fleet, live device tracking and farmer requests.", addMachineBtn: "＋ Add machine",
         statActiveLbl: "ACTIVE MACHINES", statActiveSub: "Live on marketplace", statPendingLbl: "PENDING REQUESTS", statPendingSub: "Needs response",
@@ -540,7 +562,7 @@
         vibTitle: "📳 Engine / Frame Vibration", vibStatusLbl: "VIBRATION SENSOR STATUS", mpuTitle: "🧭 MPU6050 Motion & Tilt", noData: "NO DATA", waitingFix: "Waiting for fix",
         footerLeft: "© 2026 HALA-MITRA · Farm Machinery Rental", footerRight: "Firebase Auth · Cloud Firestore · Realtime Telemetry",
         navExplore: "Explore", navBookings: "Bookings", navVendor: "Vendor", navAccount: "Account",
-        hourlyRental: "Hourly Rental", locationLbl: "Location", specLbl: "Specification", centreLbl: "Centre", hoursNeeded: "Hours Needed",
+        hourlyRental: "Hourly Rental", locationLbl: "Location", specLbl: "Specification", centreLbl: "Centre",
         estTotal: "Estimated Total", backBtn: "Back", reqBooking: "Request booking", cancelBtn: "Cancel", saveChanges: "Save Changes", saving: "Saving...",
         publishMachine: "Publish Machine", publishing: "Publishing...", accProfile: "Account & Profile",
         editFarmerBtn: "✏️ Edit Farmer Details", editVendorBtn: "✏️ Edit Vendor Details", installAppBtn: "📲 Install HALA-MITRA App",
@@ -576,9 +598,12 @@
         noMachTitle: "ఇంకా యంత్రాలు జాబితా చేయబడలేదు", noMachDesc: "యంత్ర యజమానులు రిజిస్టర్ చేసుకుని యంత్రాలను ఇక్కడ చేర్చవచ్చు.",
         yourActivity: "మీ బుకింగ్స్", myRentalRequests: "నా అద్దె అభ్యర్థనలు", bookingsCount: "బుకింగ్స్", bookingCount: "బుకింగ్",
         noRequestsYet: "ఇంకా అద్దె అభ్యర్థనలు లేవు.",
-        thMachine: "యంత్రం", thVendor: "యజమాని", thFarmer: "రైతు", thDateHours: "తేదీ & గంటలు", thTotalEst: "మొత్తం అంచనా",
+        thMachine: "యంత్రం", thVendor: "యజమాని", thFarmer: "రైతు", thScheduleSlot: "తేదీ & సమయం స్లాట్", thTotalEst: "మొత్తం అంచనా",
         thTotal: "మొత్తం", thStatus: "స్థితి", thAction: "చర్య", thSpec: "పని / సామర్థ్యం", thCentre: "కేంద్రం / గ్రామం",
         thHourlyRate: "గంట అద్దె", thManage: "నిర్వహణ",
+        fromTimeLbl: "ప్రారంభ సమయం", toTimeLbl: "ముగింపు సమయం", bookedSlotsLbl: "ఈ తేదీలో బుక్ అయిన స్లాట్‌లు:", allSlotsOpen: "ఈ తేదీలో అన్ని సమయ స్లాట్‌లు అందుబాటులో ఉన్నాయి.",
+        slotConflictMsg: "ఎంచుకున్న సమయం ఇప్పటికే బుక్ అయింది. దయచేసి వేరే సమయం ఎంచుకోండి.",
+        invalidTimeMsg: "ముగింపు సమయం ప్రారంభ సమయం కంటే ఎక్కువగా ఉండాలి.",
         vendorWorkspace: "యజమాని డాష్‌బోర్డ్", vendorWelcome: "స్వాగతం, యంత్ర యజమాని", vendorGoodDay: "నమస్కారం,",
         vendorSub: "మీ యంత్రాలు, లైవ్ ట్రాకింగ్ మరియు రైతుల బుకింగ్స్ నిర్వహించండి.", addMachineBtn: "＋ యంత్రం చేర్చండి",
         statActiveLbl: "యాక్టివ్ యంత్రాలు", statActiveSub: "మార్కెట్‌లో లైవ్", statPendingLbl: "పెండింగ్ అభ్యర్థనలు", statPendingSub: "స్పందన అవసరం",
@@ -599,7 +624,7 @@
         vibTitle: "📳 ఇంజిన్ వైబ్రేషన్", vibStatusLbl: "వైబ్రేషన్ సెన్సార్ స్థితి", mpuTitle: "🧭 MPU6050 కదలిక & వంపు", noData: "డేటా లేదు", waitingFix: "సిగ్నల్ కోసం వేచి ఉంది",
         footerLeft: "© 2026 హల-మిత్ర · వ్యవసాయ యంత్రాల అద్దె", footerRight: "Firebase Auth · Cloud Firestore · లైవ్ టెలిమెట్రీ",
         navExplore: "వెతకండి", navBookings: "బుకింగ్స్", navVendor: "యజమాని", navAccount: "ఖాతా",
-        hourlyRental: "గంటల వారీ అద్దె", locationLbl: "ప్రాంతం", specLbl: "సామర్థ్యం", centreLbl: "కేంద్రం", hoursNeeded: "అవసరమైన గంటలు",
+        hourlyRental: "గంటల వారీ అద్దె", locationLbl: "ప్రాంతం", specLbl: "సామర్థ్యం", centreLbl: "కేంద్రం",
         estTotal: "మొత్తం అంచనా", backBtn: "వెనక్కి", reqBooking: "బుకింగ్ అభ్యర్థించండి", cancelBtn: "రద్దు", saveChanges: "మార్పులు సేవ్ చేయండి", saving: "సేవ్ అవుతోంది...",
         publishMachine: "యంత్రం ప్రచురించండి", publishing: "ప్రచురిస్తోంది...", accProfile: "ఖాతా & ప్రొఫైల్",
         editFarmerBtn: "✏️ రైతు వివరాలు సవరించండి", editVendorBtn: "✏️ యజమాని వివరాలు సవరించండి", installAppBtn: "📲 హల-మిత్ర యాప్ ఇన్‌స్టాల్ చేయండి",
@@ -621,24 +646,24 @@
     const HELP_ARTICLES = [
       {
         cat: "farmer",
-        qEn: "How do I book, cancel, or return farm machinery?",
-        aEn: "<ol><li>Sign in as a <b>Farmer</b>, choose a machine, select date & hours, and click <b>Request booking</b>.</li><li>Under <b>My Rental Requests</b>, you can click <b>Cancel</b> on Requested or Confirmed bookings.</li><li>Once work is finished, click <b>🔄 Request Return</b> to mark it <b>Return Pending</b> until the vendor confirms receipt.</li><li>Leave a star rating & comment on any machine card or after return!</li></ol>",
-        qTe: "యంత్రాన్ని ఎలా బుక్ చేయాలి, రద్దు చేయాలి లేదా రిటర్న్ చేయాలి?",
-        aTe: "<ol><li><b>రైతు</b>గా సైన్ ఇన్ అయి యంత్రాన్ని ఎంచుకుని <b>బుకింగ్ అభ్యర్థించండి</b>.</li><li><b>నా అద్దె అభ్యర్థనలు</b> లో మీరు బుకింగ్‌ను <b>రద్దు చేయండి</b> నొక్కి క్యాన్సిల్ చేయవచ్చు.</li><li>పని పూర్తయిన తర్వాత <b>🔄 రిటర్న్ అభ్యర్థించు</b> నొక్కితే అది <b>రిటర్న్ పెండింగ్</b> అవుతుంది.</li><li>యంత్రంపై స్టార్ రేటింగ్ & రివ్యూ కూడా రాయవచ్చు!</li></ol>"
+        qEn: "How do I book a time slot, cancel, or return machinery?",
+        aEn: "<ol><li>Sign in as a <b>Farmer</b>, choose a machine, select your date plus <b>From Time</b> and <b>To Time</b>, and click <b>Request booking</b>.</li><li>Booked slots for that date are highlighted automatically so there are no overlaps.</li><li>Under <b>My Rental Requests</b>, click <b>Cancel</b> on Requested or Confirmed bookings, or click <b>🔄 Request Return</b> once work is done to mark it <b>Return Pending</b>.</li></ol>",
+        qTe: "సమయ స్లాట్ బుక్ చేయడం, రద్దు చేయడం లేదా రిటర్న్ చేయడం ఎలా?",
+        aTe: "<ol><li><b>రైతు</b>గా సైన్ ఇన్ అయి యంత్రం ఎంచుకుని, తేదీ మరియు <b>ప్రారంభ - ముగింపు సమయం</b> ఎంచుకుని బుక్ చేయండి.</li><li><b>నా అద్దె అభ్యర్థనలు</b> లో మీరు బుకింగ్‌ను <b>రద్దు చేయండి</b> లేదా పని పూర్తయ్యాక <b>🔄 రిటర్న్ అభ్యర్థించు</b> నొక్కవచ్చు.</li></ol>"
       },
       {
         cat: "vendor",
-        qEn: "How do I list, edit machines, and confirm returns?",
-        aEn: "<ol><li>Click <b>＋ Add machine</b> to list equipment with optional photo upload, or click <b>Edit</b> to update details anytime.</li><li>Accept incoming requests to unlock <b>📡 Monitor</b>.</li><li>When a farmer clicks Return, the booking turns <b>RETURN PENDING</b>—click <b>✅ Confirm Return</b> to complete the order and make the machine available again.</li></ol>",
-        qTe: "యంత్రాలను ఎలా చేర్చాలి, సవరించాలి మరియు రిటర్న్ నిర్ధారించాలి?",
-        aTe: "<ol><li><b>＋ యంత్రం చేర్చండి</b> నొక్కి ఫోటోతో యంత్రాన్ని చేర్చండి లేదా <b>సవరించు</b> ద్వారా మార్చుకోండి.</li><li>అభ్యర్థనను ఆమోదిస్తే <b>📡 మానిటర్</b> అందుబాటులోకి వస్తుంది.</li><li>రైతు రిటర్న్ పెట్టినప్పుడు <b>రిటర్న్ పెండింగ్</b> కనిపిస్తుంది — <b>✅ రిటర్న్ నిర్ధారించు</b> నొక్కి ఆర్డర్ పూర్తి చేయండి.</li></ol>"
+        qEn: "How do I manage machines, bookings, and return pending?",
+        aEn: "<ol><li>Click <b>＋ Add machine</b> to add equipment with photos, or <b>Edit</b> to update details.</li><li>Accept incoming bookings to view the time slot and unlock <b>📡 Monitor</b>.</li><li>When a booking shows <b>RETURN PENDING</b>, click <b>✅ Confirm Return</b> to complete the rental and free the slot.</li></ol>",
+        qTe: "యంత్రాలు, బుకింగ్స్ మరియు రిటర్న్ పెండింగ్ ఎలా నిర్వహించాలి?",
+        aTe: "<ol><li><b>＋ యంత్రం చేర్చండి</b> లేదా <b>సవరించు</b> ద్వారా ఫోటోతో యంత్రాలను నిర్వహించండి.</li><li><b>రిటర్న్ పెండింగ్</b> కనిపించినప్పుడు <b>✅ రిటర్న్ నిర్ధారించు</b> నొక్కి ఆర్డర్ పూర్తి చేయండి.</li></ol>"
       },
       {
         cat: "tech",
         qEn: "Why does the Live Monitor show 'No Device Assigned'?",
         aEn: "Each physical IoT node (e.g., <code>node_1</code>) is assigned to one machine at a time in the local Admin Console. Unassigned machines stay blank/null.",
         qTe: "లైవ్ మానిటర్‌లో 'డివైస్ కేటాయించబడలేదు' అని ఎందుకు చూపిస్తోంది?",
-        aTe: "ఒక భౌతిక IoT డివైస్ (<code>node_1</code>) ఒకేసారి ఒక యంత్రానికి మాత్రమే అడ్మిన్ కన్సోల్‌లో కేటాయించబడుతుంది. కేటాయించని యంత్రాలకు రీడింగ్స్ ఖాళీగా ఉంటాయి."
+        aTe: "ఒక భౌతిక IoT డివైస్ (<code>node_1</code>) ఒకేసారి ఒక యంత్రానికి మాత్రమే అడ్మిన్ కన్సోల్‌లో కేటాయించబడుతుంది."
       }
     ];
 
@@ -648,7 +673,6 @@
       const m = { REQUESTED: "stRequested", CONFIRMED: "stConfirmed", RETURN_PENDING: "stReturnPending", COMPLETED: "stCompleted", REJECTED: "stRejected", CANCELLED: "stCancelled" };
       return m[st] ? t(m[st]) : st;
     }
-
     function statusClass(st) {
       if (st === "CONFIRMED" || st === "COMPLETED") return "";
       if (st === "RETURN_PENDING") return "ret-pending";
@@ -1026,16 +1050,12 @@
       } catch (err) { toast("Profile error: " + err.message); }
     });
 
-    /* ============================================================
-       LOAD MACHINES & REVIEWS
-       ============================================================ */
     async function loadAllMachines() {
       try {
         const snap = await getDocs(query(collection(db, "machines"), where("status", "==", "APPROVED")));
         allMachines = [];
         reviewsByMachine = new Map();
 
-        // Also fetch standalone reviews collection if available
         try {
           const rSnap = await getDocs(collection(db, "reviews"));
           rSnap.forEach((docSnap) => {
@@ -1054,35 +1074,21 @@
           reviewsByMachine.set(docSnap.id, combined);
 
           allMachines.push({
-            id: docSnap.id,
-            vendorId: d.vendorId,
-            vendorName: d.vendorName || "Vendor",
-            name: d.name,
-            type: d.type || d.category || "Ploughing",
-            emoji: d.emoji || getEmojiForType(d.type || d.category),
-            imageUrl: safeImageUrl(d.imageUrl),
-            hp: d.hp || `${d.horsepower || ""} HP`,
-            condition: d.condition || "Ready",
-            centre: d.centre || d.vendorName || "Rental Centre",
-            place: d.place || d.location || "",
-            price: Number(d.price || d.hourlyRate || 0),
-            deviceId: d.deviceId || "",
-            desc: d.desc || "",
-            reviews: combined
+            id: docSnap.id, vendorId: d.vendorId, vendorName: d.vendorName || "Vendor", name: d.name,
+            type: d.type || d.category || "Ploughing", emoji: d.emoji || getEmojiForType(d.type || d.category),
+            imageUrl: safeImageUrl(d.imageUrl), hp: d.hp || `${d.horsepower || ""} HP`, condition: d.condition || "Ready",
+            centre: d.centre || d.vendorName || "Rental Centre", place: d.place || d.location || "",
+            price: Number(d.price || d.hourlyRate || 0), deviceId: d.deviceId || "", desc: d.desc || "", reviews: combined
           });
         });
         filterAndRenderMachines();
-      } catch {
-        allMachines = [];
-        filterAndRenderMachines();
-      }
+      } catch { allMachines = []; filterAndRenderMachines(); }
     }
 
     function getRatingSummary(machineId) {
       const list = reviewsByMachine.get(machineId) || [];
       if (!list.length) return { avg: 0, count: 0 };
-      const sum = list.reduce((acc, r) => acc + Number(r.rating || 0), 0);
-      return { avg: sum / list.length, count: list.length };
+      return { avg: list.reduce((acc, r) => acc + Number(r.rating || 0), 0) / list.length, count: list.length };
     }
 
     function renderMachines(list) {
@@ -1100,8 +1106,7 @@
 
       const favs = currentProfile?.favourites || [];
       list.forEach((m) => {
-        const isFav = favs.includes(m.id);
-        const rs = getRatingSummary(m.id);
+        const isFav = favs.includes(m.id), rs = getRatingSummary(m.id);
         const card = document.createElement("article");
         card.className = "card";
         const visualContent = m.imageUrl ? `<img src="${esc(m.imageUrl)}" alt="${esc(m.name)}" class="machine-photo" loading="lazy" />` : `<span>${esc(m.emoji)}</span>`;
@@ -1155,21 +1160,29 @@
     };
 
     /* ============================================================
-       MACHINE MODAL WITH BOOKING + REVIEWS & STAR RATINGS
+       MACHINE MODAL WITH TIMING SLOTS (FROM -> TO) + REVIEWS
        ============================================================ */
-    function openMachineModal(m, focusReview = false) {
+    async function openMachineModal(m, focusReview = false) {
       const defaultDate = document.getElementById("date").value || new Date().toISOString().slice(0, 10);
       let selectedRating = 5;
+      let machineBookings = [];
+
+      try {
+        const bSnap = await getDocs(query(collection(db, "bookings"), where("machineId", "==", m.id)));
+        bSnap.forEach((ds) => {
+          const b = ds.data();
+          if (["REQUESTED", "CONFIRMED", "RETURN_PENDING"].includes(b.status)) {
+            machineBookings.push(b);
+          }
+        });
+      } catch {}
 
       function renderReviewsHtml() {
         const list = reviewsByMachine.get(m.id) || [];
         if (!list.length) return `<p class="subtle" style="margin:0 0 10px;">${esc(t("noReviewsYet"))}</p>`;
         return list.slice().reverse().map((r) => `
           <div class="review-card">
-            <div class="review-top">
-              <b>${esc(r.farmerName || "Farmer")}</b>
-              <span class="review-stars">${renderStars(r.rating)}</span>
-            </div>
+            <div class="review-top"><b>${esc(r.farmerName || "Farmer")}</b><span class="review-stars">${renderStars(r.rating)}</span></div>
             <p class="review-text">${esc(r.comment || "")}</p>
             <small class="subtle" style="font-size:10.5px;">${esc(r.date || "")}</small>
           </div>`).join("");
@@ -1191,11 +1204,26 @@
               <div class="modalbox"><small>${esc(t("specLbl"))}</small><b>${esc(m.hp || "Standard")}</b></div>
               <div class="modalbox"><small>${esc(t("centreLbl"))}</small><b>${esc(m.centre)}</b></div>
             </div>
-            <div class="modalgrid" style="margin-top:10px;">
-              <div class="form-group" style="margin:0;"><label>${esc(t("lblDate"))}</label><input type="date" id="bookDate" value="${defaultDate}" /></div>
-              <div class="form-group" style="margin:0;"><label>${esc(t("hoursNeeded"))}</label><input type="number" id="bookHours" inputmode="numeric" min="${minHours}" max="${maxHours}" value="${defaultHours}" /></div>
+
+            <div class="form-group" style="margin-top:10px;">
+              <label>${esc(t("lblDate"))}</label>
+              <input type="date" id="bookDate" value="${defaultDate}" />
             </div>
-            <div class="notice">${esc(t("estTotal"))}: <strong id="bookTotal">${esc(currencySymbol)}${(m.price * defaultHours).toLocaleString("en-IN")}</strong></div>
+
+            <div class="modalgrid" style="margin:0 0 10px;">
+              <div class="form-group" style="margin:0;">
+                <label>${esc(t("fromTimeLbl"))}</label>
+                <select id="bookStartHour">${buildHourOptions(dayStartHour, dayEndHour - 1, 8)}</select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>${esc(t("toTimeLbl"))}</label>
+                <select id="bookEndHour">${buildHourOptions(dayStartHour + 1, dayEndHour, 10)}</select>
+              </div>
+            </div>
+
+            <div class="booked-slots-box" id="bookedSlotsHost"></div>
+            <div class="notice" id="bookSummaryNotice"></div>
+
             <div class="modal-actions">
               <button class="secondary" id="cancelModalBtn">${esc(t("backBtn"))}</button>
               <button class="primary dark" id="confirmBookBtn">${esc(t("reqBooking"))}</button>
@@ -1229,18 +1257,74 @@
       document.getElementById("closeModalBtn").onclick = closeModal;
       document.getElementById("cancelModalBtn").onclick = closeModal;
 
-      const hrsIn = document.getElementById("bookHours"), totEl = document.getElementById("bookTotal");
-      hrsIn.oninput = () => { const h = Math.max(minHours, Math.min(maxHours, Number(hrsIn.value) || minHours)); totEl.textContent = `${currencySymbol}${(h * m.price).toLocaleString("en-IN")}`; };
+      const dateIn = document.getElementById("bookDate");
+      const startSel = document.getElementById("bookStartHour");
+      const endSel = document.getElementById("bookEndHour");
+      const slotsHost = document.getElementById("bookedSlotsHost");
+      const summaryBox = document.getElementById("bookSummaryNotice");
+      const confirmBtn = document.getElementById("confirmBookBtn");
 
-      document.getElementById("confirmBookBtn").onclick = async () => {
+      function updateSlotUI() {
+        const selDate = dateIn.value;
+        const sh = Number(startSel.value);
+        const eh = Number(endSel.value);
+        const dayBookings = machineBookings.filter((b) => b.date === selDate && b.startHour != null && b.endHour != null);
+
+        if (dayBookings.length) {
+          slotsHost.innerHTML = `<div><b>${esc(t("bookedSlotsLbl"))}</b></div>` +
+            dayBookings.map((b) => `<span class="booked-chip">🔒 ${esc(b.timeSlot || `${formatHour(b.startHour)} – ${formatHour(b.endHour)}`)}</span>`).join("");
+        } else {
+          slotsHost.innerHTML = `✅ ${esc(t("allSlotsOpen"))}`;
+        }
+
+        if (eh <= sh) {
+          summaryBox.className = "notice conflict";
+          summaryBox.textContent = `⚠️ ${t("invalidTimeMsg")}`;
+          confirmBtn.disabled = true;
+          return;
+        }
+
+        const hasOverlap = dayBookings.some((b) => sh < Number(b.endHour) && eh > Number(b.startHour));
+        if (hasOverlap) {
+          summaryBox.className = "notice conflict";
+          summaryBox.textContent = `⚠️ ${t("slotConflictMsg")}`;
+          confirmBtn.disabled = true;
+          return;
+        }
+
+        const hrs = eh - sh;
+        const slotText = `${formatHour(sh)} – ${formatHour(eh)}`;
+        summaryBox.className = "notice";
+        summaryBox.innerHTML = `🕒 <b>${esc(slotText)}</b> (${hrs} ${esc(t("hrs"))}) · ${esc(t("estTotal"))}: <strong>${esc(currencySymbol)}${(hrs * m.price).toLocaleString("en-IN")}</strong>`;
+        confirmBtn.disabled = false;
+      }
+
+      dateIn.onchange = updateSlotUI;
+      startSel.onchange = () => {
+        const sh = Number(startSel.value);
+        if (Number(endSel.value) <= sh) endSel.value = String(Math.min(dayEndHour, sh + 1));
+        updateSlotUI();
+      };
+      endSel.onchange = updateSlotUI;
+      updateSlotUI();
+
+      confirmBtn.onclick = async () => {
         if (!navigator.onLine) return toast("Offline.");
         if (!currentUser) { closeModal(); return openAuthModal("login", "farmer"); }
         if (currentProfile?.role === "vendor") return toast(lang === "te" ? "బుక్ చేయడానికి రైతు ఖాతాకు మారండి." : "Switch to a Farmer account to book.");
-        const date = document.getElementById("bookDate").value, hours = Math.max(minHours, Math.min(maxHours, Number(hrsIn.value) || minHours));
-        if (!date) return;
 
-        const btn = document.getElementById("confirmBookBtn");
-        btn.disabled = true; btn.textContent = t("saving");
+        const date = dateIn.value;
+        const startHour = Number(startSel.value);
+        const endHour = Number(endSel.value);
+        if (!date || endHour <= startHour) return;
+
+        const hours = endHour - startHour;
+        const startTime = formatHour(startHour);
+        const endTime = formatHour(endHour);
+        const timeSlot = `${startTime} – ${endTime}`;
+
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = t("saving");
 
         const bookingData = {
           machineId: m.id,
@@ -1252,6 +1336,11 @@
           farmerPhone: currentProfile.phone || "",
           farmerEmail: currentUser.email || "",
           date,
+          startHour,
+          endHour,
+          startTime,
+          endTime,
+          timeSlot,
           hours,
           hourlyRate: m.price,
           totalAmount: hours * m.price,
@@ -1264,8 +1353,8 @@
           await sendFarmerBookingEmail({
             toEmail: bookingData.farmerEmail,
             toName: bookingData.farmerName,
-            subject: `Booking Placed: ${m.name} (${date})`,
-            message: "Your farm machinery booking request has been placed. You will receive another email once the vendor confirms your order.",
+            subject: `Booking Placed: ${m.name} (${date}, ${timeSlot})`,
+            message: `Your farm machinery booking request for ${timeSlot} has been placed. You will receive another email once the vendor confirms your order.`,
             booking: bookingData
           });
           closeModal();
@@ -1273,7 +1362,8 @@
           loadFarmerBookings();
         } catch (err) {
           toast("Booking error: " + err.message);
-          btn.disabled = false; btn.textContent = t("reqBooking");
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = t("reqBooking");
         }
       };
 
@@ -1282,9 +1372,7 @@
         starPicker.querySelectorAll(".star-btn").forEach((btn) => {
           btn.onclick = () => {
             selectedRating = Number(btn.dataset.star);
-            starPicker.querySelectorAll(".star-btn").forEach((b) => {
-              b.classList.toggle("lit", Number(b.dataset.star) <= selectedRating);
-            });
+            starPicker.querySelectorAll(".star-btn").forEach((b) => { b.classList.toggle("lit", Number(b.dataset.star) <= selectedRating); });
           };
         });
       }
@@ -1299,26 +1387,12 @@
           const btn = document.getElementById("submitRevBtn");
           btn.disabled = true; btn.textContent = t("saving");
 
-          const newRev = {
-            machineId: m.id,
-            farmerId: currentUser.uid,
-            farmerName: currentProfile?.name || currentUser.email,
-            rating: selectedRating,
-            comment,
-            date: new Date().toISOString().slice(0, 10)
-          };
+          const newRev = { machineId: m.id, farmerId: currentUser.uid, farmerName: currentProfile?.name || currentUser.email, rating: selectedRating, comment, date: new Date().toISOString().slice(0, 10) };
 
           try {
-            try {
-              await addDoc(collection(db, "reviews"), { ...newRev, createdAt: serverTimestamp() });
-            } catch {
-              const existing = reviewsByMachine.get(m.id) || [];
-              await updateDoc(doc(db, "machines", m.id), { reviews: [...existing, newRev] });
-            }
-            const cur = reviewsByMachine.get(m.id) || [];
-            cur.push(newRev);
-            reviewsByMachine.set(m.id, cur);
-
+            try { await addDoc(collection(db, "reviews"), { ...newRev, createdAt: serverTimestamp() }); }
+            catch { const existing = reviewsByMachine.get(m.id) || []; await updateDoc(doc(db, "machines", m.id), { reviews: [...existing, newRev] }); }
+            const cur = reviewsByMachine.get(m.id) || []; cur.push(newRev); reviewsByMachine.set(m.id, cur);
             document.getElementById("reviewListHost").innerHTML = renderReviewsHtml();
             const updated = getRatingSummary(m.id);
             document.getElementById("revCountLbl").textContent = String(updated.count);
@@ -1326,21 +1400,16 @@
             document.getElementById("revComment").value = "";
             filterAndRenderMachines();
             toast(lang === "te" ? "రివ్యూ సేవ్ చేయబడింది!" : "Review submitted!");
-          } catch (err) {
-            toast("Review error: " + err.message);
-          } finally {
-            btn.disabled = false; btn.textContent = t("submitReview");
-          }
+          } catch (err) { toast("Review error: " + err.message); }
+          finally { btn.disabled = false; btn.textContent = t("submitReview"); }
         };
       }
 
-      if (focusReview) {
-        setTimeout(() => { document.getElementById("reviewsSection")?.scrollIntoView({ behavior: "smooth" }); }, 120);
-      }
+      if (focusReview) setTimeout(() => { document.getElementById("reviewsSection")?.scrollIntoView({ behavior: "smooth" }); }, 120);
     }
 
     /* ============================================================
-       FARMER BOOKINGS (WITH CANCEL, REQUEST RETURN & REVIEW)
+       FARMER BOOKINGS (TIME SLOT + CANCEL + RETURN PENDING + REVIEW)
        ============================================================ */
     async function loadFarmerBookings() {
       if (!currentUser) return;
@@ -1370,7 +1439,9 @@
           tr.innerHTML = `
             <td data-label="${esc(t("thMachine"))}"><b>${esc(b.machineName)}</b></td>
             <td data-label="${esc(t("thVendor"))}">${esc(b.vendorName || "")}</td>
-            <td data-label="${esc(t("thDateHours"))}">${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b></td>
+            <td data-label="${esc(t("thScheduleSlot"))}">
+              <div>${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b>${b.timeSlot ? `<br><span class="slot-badge">🕒 ${esc(b.timeSlot)}</span>` : ""}</div>
+            </td>
             <td data-label="${esc(t("thTotalEst"))}"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
             <td data-label="${esc(t("thStatus"))}"><span class="status ${stClass}">${esc(translateStatus(b.status))}</span></td>
             <td data-label="${esc(t("thAction"))}"><div>${actionHtml}</div></td>`;
@@ -1385,7 +1456,7 @@
                 toEmail: b.farmerEmail || currentUser.email,
                 toName: b.farmerName,
                 subject: `Booking Cancelled: ${b.machineName} (${b.date})`,
-                message: "Your farm machinery booking has been cancelled as requested.",
+                message: `Your farm machinery booking${b.timeSlot ? ` (${b.timeSlot})` : ""} has been cancelled as requested.`,
                 booking: { ...b, status: "CANCELLED" }
               });
               toast(lang === "te" ? "బుకింగ్ రద్దు చేయబడింది." : "Booking cancelled.");
@@ -1437,7 +1508,10 @@
                 <h3 style="margin:0;font-size:19px;">🚜 ${esc(booking.machineName)}</h3>
                 <span class="device-badge" id="m-conn-badge"><span class="idle-dot" id="m-conn-dot"></span> <span id="m-conn-text">${assignedDeviceId ? `${esc(t("waitingFor"))} ${esc(assignedDeviceId)}` : esc(t("noDeviceAssigned"))}</span></span>
               </div>
-              <div class="subtle" style="margin-top:5px;">${esc(t("thFarmer"))}: <b>${esc(booking.farmerName)}</b> · ${esc(booking.date)} · <b>${booking.hours} ${esc(t("hrs"))}</b></div>
+              <div class="subtle" style="margin-top:5px;">
+                ${esc(t("thFarmer"))}: <b>${esc(booking.farmerName)}</b> · ${esc(booking.date)} · <b>${booking.hours} ${esc(t("hrs"))}</b>
+                ${booking.timeSlot ? ` · <span class="slot-badge">🕒 ${esc(booking.timeSlot)}</span>` : ""}
+              </div>
             </div>
           </div>
           ${!assignedDeviceId ? `<div class="unassigned-banner">⚠️ ${esc(t("unassignedWarn"))}</div>` : ""}
@@ -1649,7 +1723,7 @@
     };
 
     /* ============================================================
-       VENDOR WORKSPACE (WITH RETURN PENDING & CONFIRM RETURN)
+       VENDOR WORKSPACE (TIME SLOTS + CANCEL + RETURN PENDING)
        ============================================================ */
     async function loadVendorWorkspace() {
       if (!currentUser) return;
@@ -1691,7 +1765,9 @@
             tr.innerHTML = `
               <td data-label="${esc(t("thFarmer"))}"><div><b>${esc(b.farmerName)}</b><br><small class="subtle">📞 ${esc(b.farmerPhone || "N/A")}</small></div></td>
               <td data-label="${esc(t("thMachine"))}">${esc(b.machineName)}</td>
-              <td data-label="${esc(t("thDateHours"))}">${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b></td>
+              <td data-label="${esc(t("thScheduleSlot"))}">
+                <div>${esc(b.date)} · <b>${b.hours} ${esc(t("hrs"))}</b>${b.timeSlot ? `<br><span class="slot-badge">🕒 ${esc(b.timeSlot)}</span>` : ""}</div>
+              </td>
               <td data-label="${esc(t("thTotal"))}"><b>${esc(currencySymbol)}${Number(b.totalAmount).toLocaleString("en-IN")}</b></td>
               <td data-label="${esc(t("thStatus"))}"><span class="status ${stClass}">${esc(translateStatus(b.status))}</span></td>
               <td data-label="${esc(t("thAction"))}"><div>${actHtml}</div></td>`;
@@ -1703,8 +1779,8 @@
                 await sendFarmerBookingEmail({
                   toEmail: b.farmerEmail,
                   toName: b.farmerName,
-                  subject: `Order Confirmed: ${b.machineName} (${b.date})`,
-                  message: "Good news! Your farm machinery booking has been CONFIRMED by the vendor.",
+                  subject: `Order Confirmed: ${b.machineName} (${b.date}${b.timeSlot ? `, ${b.timeSlot}` : ""})`,
+                  message: `Good news! Your farm machinery booking${b.timeSlot ? ` for ${b.timeSlot}` : ""} has been CONFIRMED by the vendor.`,
                   booking: { ...b, status: "CONFIRMED" }
                 });
                 toast(lang === "te" ? "బుకింగ్ నిర్ధారించబడింది & రైతుకు ఇమెయిల్ పంపబడింది!" : "Booking confirmed & email sent to farmer!");
