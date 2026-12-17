@@ -3,14 +3,13 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-aut
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDSbdFNv7Gy7abET_Pm4btzmeB-plhfK24",
-  authDomain: "halamitra-219d2.firebaseapp.com",
-  databaseURL: "https://halamitra-219d2-default-rtdb.firebaseio.com",
-  projectId: "halamitra-219d2",
-  storageBucket: "halamitra-219d2.firebasestorage.app",
-  messagingSenderId: "112929361241",
-  appId: "1:112929361241:web:cfa17c3dac8e8c172b9048",
-  measurementId: "G-4WP703MSYN"
+  apiKey: "AIzaSyDtsZntx30ISr2mQGJEWWgsAXTnLRqP3eQ",
+  authDomain: "church-wifi-prank.firebaseapp.com",
+  projectId: "church-wifi-prank",
+  storageBucket: "church-wifi-prank.firebasestorage.app",
+  messagingSenderId: "638083084268",
+  appId: "1:638083084268:web:e884ddff9eee0663885ac9",
+  measurementId: "G-VNQDKL3850"
 };
 
 const app = initializeApp(firebaseConfig);
